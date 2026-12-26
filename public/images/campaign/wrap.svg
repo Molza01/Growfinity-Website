@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1200" viewBox="0 0 1440 1200">
+<defs>
+<linearGradient id="foil" x2="0" y2="1">
+<stop stop-color="#945020"/><stop offset=".018" stop-color="#fff9b6"/><stop offset=".05" stop-color="#f6a838"/><stop offset=".36" stop-color="#ffdb6e"/><stop offset=".8" stop-color="#ffc64a"/><stop offset=".96" stop-color="#ffdd7d"/><stop offset=".99" stop-color="#c17a25"/><stop offset="1" stop-color="#ffefb5"/>
+</linearGradient>
+<g id="print" fill="#800e08">
+<path transform="translate(462 122) scale(1.04 1)" fill-rule="evenodd" d="M0 0H116V112L41 814H116V912H0V798L75 98H0ZM128 0H240V98H170V401H232V498H170V814H241V912H128ZM253 64Q253 -5 313 -5T373 64V303H331V106Q331 85 314 85T296 106V305L373 576V847Q373 917 313 917T253 847V602H296V802Q296 826 313 826T331 802V610L253 335ZM384 0H510V98H468V912H425V98H384Z"/>
+<text text-anchor="middle" x="720" y="1115" font-family="Arial,sans-serif" font-size="32" font-weight="bold" letter-spacing="9">BLOOD ORANGE</text>
+</g></defs>
+<path fill="url(#foil)" d="M0 0H1440V1200H0Z"/>
+<use href="#print"/><use href="#print" x="-720"/><use href="#print" x="720"/>
+</svg>

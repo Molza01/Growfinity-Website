@@ -1,0 +1,81 @@
+.scene {
+  color: var(--ink);
+  background: radial-gradient(ellipse at 80% 45%, #ffdcc2, transparent 52%), var(--ivory);
+  padding: 90px 6vw 32px;
+  display: grid;
+  align-items: center;
+}
+.inner {
+  margin: auto;
+  width: min(100%, 1380px);
+  display: grid;
+  grid-template-columns: 46% 50%;
+  gap: 4%;
+  align-items: center;
+}
+.label { color: #9b4026; font-weight: 530; font-size: clamp(14px,1.1vw,17px); }
+.copy h2 {
+  font-size: clamp(40px, min(4.65vw, 8vh), 76px);
+  font-weight: 530;
+  line-height: 1.08;
+  letter-spacing: -.042em;
+  max-width: 17ch;
+  margin: 18px 0 22px;
+}
+.body { font-size: clamp(16px,1.2vw,19px); line-height: 1.6; max-width: 42ch; color: var(--ink-soft); }
+.copy a { margin-top: 28px; }
+.demo { perspective: 1100px; width: 100%; max-width: 590px; justify-self: center; }
+.prompt { font-weight: 520; font-size: 15px; margin-bottom: 12px; }
+.queries { display: flex; flex-wrap: wrap; gap: 8px; }
+.queries button {
+  padding: 11px 16px;
+  border-radius: 32px;
+  border: 1px solid #51362744;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  background: #fff9f1;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.queries button:hover { border-color: var(--ink); }
+.queries button[aria-pressed="true"] { background: var(--ink); color: var(--ivory); }
+.result {
+  display: grid;
+  grid-template-columns: 1fr 21%;
+  gap: 6%;
+  align-items: center;
+  padding: clamp(22px,2.3vw,36px);
+  border: 1px solid #6d3f251c;
+  box-shadow: 0 22px 52px -28px #6d3f255c;
+  background: white;
+  border-radius: 22px;
+  margin: 21px 0 26px;
+  min-height: 224px;
+}
+.ad { font-size: clamp(14px,1.12vw,17px); color: #44413e; line-height: 1.55; }
+.source { font-weight: 560; font-size: 13px; color: var(--ink); }
+.source span { margin: 0 5px; }
+.ad h3 { color: #244d9b; font-size: clamp(20px,1.76vw,26px); letter-spacing: -.025em; line-height: 1.2; font-weight: 510; margin: 13px 0 9px; }
+.result img { width: 100%; height: auto; border-radius: 12px; }
+.note { font-size: clamp(15px,1.1vw,17px); line-height: 1.55; max-width: 46ch; min-height: 4.65em; }
+.demo small { display: block; margin-top: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .ad { animation: showAd .32s ease-out; }
+  @keyframes showAd { from { opacity: 0; transform: translateY(7px); } }
+}
+@media (min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .scene { position: absolute; inset: 0; visibility: hidden; }
+}
+@media (max-width: 899px), (max-height: 639px) {
+  .scene { padding: 58px 6vw; }
+  .inner { grid-template-columns: 100%; max-width: 520px; gap: 34px; }
+  .copy h2 { font-size: clamp(32px,9vw,54px); }
+  .body { font-size: 15px; }
+  .queries button { font-size: 13px; padding: 12px; }
+  .result { gap: 12px; padding: 18px; }
+  .note { min-height: auto; }
+}
+
+.scene > :global(#service-google-ads) {position:absolute; align-self:start;scroll-margin-top:100px}
