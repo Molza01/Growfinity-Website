@@ -209,7 +209,7 @@ function YouTubeLinkedInVisual() {
         >
           <div className="sv-yt-screen">
             <span className="sv-yt-screen-wave" aria-hidden="true" />
-            <span className="sv-yt-chip">YouTube Promotion</span>
+            <span className="sv-yt-chip">YouTube boosting</span>
             <span className="sv-yt-play-btn" aria-hidden="true">
               <Play size={16} fill="currentColor" />
             </span>
@@ -432,7 +432,7 @@ const SEO_QUERIES = [
   },
   {
     query: "YouTube & LinkedIn boosting",
-    title: "YouTube Promotion & LinkedIn Boosting | Growfinity",
+    title: "YouTube Boosting & LinkedIn Boosting | Growfinity",
     breadcrumb: "growfinity > services > youtube-linkedin-boosting",
     snippet:
       "Authentic video visibility and professional audience reach for channels, profiles and business pages.",

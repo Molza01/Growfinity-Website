@@ -89,11 +89,11 @@ export function Footer() {
       <div className="footer-legal-bar">
         <div className="section-shell footer-legal-inner">
           <p className="footer-copyright">
-            © {currentYear} {siteConfig.name}. All rights reserved.
+            &copy; {currentYear} {siteConfig.name}. All rights reserved.
           </p>
           <div className="footer-legal-links">
             <Link href="/privacy-policy">Privacy Policy</Link>
-            <Link href="/#home">Back to top ↑</Link>
+            <Link href="/#home">Back to top &uarr;</Link>
           </div>
         </div>
       </div>

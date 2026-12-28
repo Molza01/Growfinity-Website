@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import NextImage from "next/image";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FRAME_COUNT, getFrameUrl } from "@/lib/frame-config";
@@ -44,33 +44,28 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
-  const chromeRef = useRef<HTMLDivElement>(null);
+
   const labelRef = useRef<HTMLParagraphElement>(null);
-  const labelRuleRef = useRef<SpanElementRef>(null);
   const headlineLineOneRef = useRef<HTMLSpanElement>(null);
   const headlineLineTwoRef = useRef<HTMLSpanElement>(null);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const skipRef = useRef<HTMLAnchorElement>(null);
 
   const metricsRef = useRef<ScreenMetrics | null>(null);
   const progressRef = useRef(0);
-
 
   // Approved Phase 1 opening entrance timeline
   useEffect(() => {
     const actionTargets = actionsRef.current
       ? Array.from(actionsRef.current.children)
       : [];
-    const labelRule = labelRuleRef.current;
-    const chrome = chromeRef.current;
+
     const targets = [
       labelRef.current,
       headlineLineOneRef.current,
       headlineLineTwoRef.current,
       descriptionRef.current,
       ...actionTargets,
-      skipRef.current,
     ];
     const entrance = gsap.timeline({ defaults: { ease: "power3.out" } });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -82,12 +77,6 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
           { autoAlpha: 0, y: 10 },
           { autoAlpha: 1, y: 0, duration: 0.32 },
           0.12
-        )
-        .fromTo(
-          labelRule,
-          { scaleX: 0, transformOrigin: "left center" },
-          { scaleX: 1, duration: 0.36, ease: "power2.out" },
-          0.26
         )
         .fromTo(
           headlineLineOneRef.current,
@@ -112,26 +101,11 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
           { autoAlpha: 0, y: 10 },
           { autoAlpha: 1, y: 0, duration: 0.34, stagger: 0.08 },
           0.9
-        )
-        .fromTo(
-          skipRef.current,
-          { autoAlpha: 0, y: 8 },
-          { autoAlpha: 1, y: 0, duration: 0.3 },
-          1.1
-        )
-        .fromTo(
-          chrome,
-          { autoAlpha: 0, y: 7 },
-          { autoAlpha: 1, y: 0, duration: 0.32 },
-          1.2
         );
     }
     return () => {
       entrance.kill();
       gsap.set(targets, { clearProps: "all" });
-      if (labelRule) gsap.set(labelRule, { clearProps: "all" });
-      if (chrome)
-        gsap.set(chrome, { clearProps: "opacity,visibility,transform" });
     };
   }, []);
 
@@ -141,7 +115,7 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
     const stage = stageRef.current;
     const copy = copyRef.current;
     const shade = shadeRef.current;
-    const chrome = chromeRef.current;
+
     const journey = stage?.closest(".home-journey");
     const portal = journey?.querySelector<HTMLElement>("[data-monitor-screen]");
     const portalViewport = portal?.querySelector<HTMLElement>("[data-monitor-layout]");
@@ -255,12 +229,6 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
       if (shade) {
         gsap.set(shade, {
           autoAlpha: 1 - exit * exit,
-        });
-      }
-      if (chrome) {
-        chrome.style.setProperty("--travel", String(0.12 + 0.88 * clamp01(progress / 0.34)));
-        gsap.set(chrome, {
-          autoAlpha: 1 - clamp01((progress - 0.21) / 0.16),
         });
       }
 
@@ -515,7 +483,7 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
       stage.style.removeProperty("--cinematic-frame-zoom");
       if (copy) gsap.set(copy, { clearProps: "opacity,visibility,transform" });
       if (shade) gsap.set(shade, { clearProps: "opacity,visibility" });
-      if (chrome) gsap.set(chrome, { clearProps: "opacity,visibility" });
+
       portal.inert = false;
       portal.removeAttribute("data-ready");
       portal.style.removeProperty("clip-path");
@@ -550,25 +518,23 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
       <div className="hero-shade" ref={shadeRef} aria-hidden="true" />
 
       <div className="hero-copy" ref={copyRef}>
-        <p className="eyebrow" ref={labelRef}>
-          Growfinity Digital Solutions <span ref={labelRuleRef} />
-        </p>
+        <p className="eyebrow" ref={labelRef}>Digital marketing agency in Pune</p>
         <h1>
           <span className="headline-mask">
-            <span ref={headlineLineOneRef}>How do people</span>
-          </span>
+            <span ref={headlineLineOneRef}>From logo</span>
+          </span>{" "}
           <span className="headline-mask">
             <span ref={headlineLineTwoRef}>
-              find you?
+              to checkout.
             </span>
           </span>
         </h1>
         <p className="hero-description" ref={descriptionRef}>
-          We design brands, build websites and run campaigns from our studio in Pune. Follow one from the first ad to the first order.
+          We research your market, design your brand and build your website. Then we help customers find you through SEO, paid search and social media.
         </p>
         <div className="hero-actions" ref={actionsRef}>
-          <a className="button button-dark" href="#meta-campaign">
-            See a campaign{" "}
+          <a className="button button-dark" href="#services">
+            Explore services{" "}
             <ArrowUpRight className="action-arrow" size={15} aria-hidden="true" />
           </a>
           <a className="text-link" href="#contact">
@@ -576,26 +542,7 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
             <ArrowUpRight className="action-arrow" size={15} aria-hidden="true" />
           </a>
         </div>
-        <a className="skip-experience" href="#services" ref={skipRef}>
-          Skip to services{" "}
-          <ArrowDown className="action-arrow" size={13} aria-hidden="true" />
-        </a>
-      </div>
-      <div className="hero-chrome" ref={chromeRef}>
-        <a
-          className="scroll-cue"
-          href="#meta-campaign"
-          aria-label="Scroll into the studio"
-        >
-          <span className="scroll-line" />
-          Scroll into the studio
-        </a>
-        <div className="frame-count" aria-hidden="true">
-          THE STUDIO <span>/</span> 01
-        </div>
       </div>
     </div>
   );
 }
-
-type SpanElementRef = HTMLSpanElement;

@@ -24,4 +24,18 @@ The current environment could not connect to ImageKit or the npm registry (`EACC
 
 ## SEO and launch
 
-Metadata is configured in the App Router. Robots metadata and `robots.txt` currently set the site to noindex/disallow until launch approval. The sitemap remains empty until a production domain is approved. No business address, reviews, ratings, or domain has been asserted.
+Leave `APPROVED_SITE_URL` unset until launch. Set it to the approved HTTPS origin in the production build environment only. This enables homepage indexing, the canonical URL and sitemap. Vercel previews and local development stay excluded. The privacy policy remains noindex.
+
+## Website enquiries
+
+Run npm install after pulling the contact form changes. Set MONGODB_URI in the server environment locally and on the deployment host. Set MONGODB_DB to override the default growfinity database. Keep both variables server-only. Allow the application to connect and upsert documents in the enquiries collection. Restrict read access to staff who handle enquiries.
+
+The form posts to /api/enquiries. After MongoDB acknowledges the brief, Next.js runs both notifications in the background. Use a host that supports Next.js after() and allow at least 30 seconds for the function. Rate-limit this public endpoint on the host before launch.
+
+### Email setup
+
+- Verify a sending domain in Resend and create a sending API key.
+- Set RESEND_API_KEY and ENQUIRY_FROM in the server environment, then restart or redeploy. Example sender format is Growfinity Digital Solutions <enquiries@your-verified-domain.example>. Never expose these values through NEXT_PUBLIC_ variables.
+- The team inbox comes from siteConfig.contact.email. Team replies go to the customer. Customer replies go to Growfinity. Each message has a separate idempotency key.
+- Test with a controlled address on staging. Check both inboxes and confirm one document in growfinity.enquiries with emailIds.team and emailIds.customer. These IDs indicate provider acceptance. Check Resend for delivery or bounces.
+- If a send times out or receives a transient error, the server retries once. Missing IDs mean acceptance is unconfirmed. Check the provider logs before following up manually. There is no scheduled replay of failed emails.

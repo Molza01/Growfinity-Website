@@ -188,7 +188,7 @@ function BoostingStudioStage() {
           aria-pressed={platform === "youtube"}
           onClick={() => setPlatform("youtube")}
         >
-          YouTube Promotion
+          YouTube boosting
         </button>
         <button
           type="button"

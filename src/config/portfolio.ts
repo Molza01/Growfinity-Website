@@ -1,49 +1,29 @@
-export type PortfolioChapter = {
-  label: string;
-  headline: string;
-  detail: string;
-  meta: string;
-};
-
 export type PortfolioScreenshot = {
   id: string;
   pageLabel: string;
   url: string;
   alt: string;
-  description?: string;
+  description: string;
   width: number;
   height: number;
   chromeUrl: string;
 };
 
-export type PortfolioLink = {
-  label: string;
-  href: string;
-  kind: "live" | "repository";
-};
-
 export type PortfolioVisualTheme =
   | "dark-architectural"
-  | "ivory-stone"
-  | "campaign-illustrative";
+  | "ivory-stone";
 
 export type PortfolioProject = {
   id: string;
-  index: string;
   slug: string;
   title: string;
   category: string;
-  industry?: string;
+  industry: string;
   summary: string;
   scopeDetails: string;
-  highlights: string[];
   visualTheme: PortfolioVisualTheme;
   /** Actual website screenshots served from the dedicated portfolio ImageKit CDN. */
-  screenshots?: PortfolioScreenshot[];
-  externalLink?: PortfolioLink;
-  /** True when the showcase uses an illustrative concept preview instead of supplied client assets. */
-  isIllustrative?: boolean;
-  chapters: PortfolioChapter[];
+  screenshots: PortfolioScreenshot[];
 };
 
 export const PORTFOLIO_CDN_BASE_URL =
@@ -52,21 +32,14 @@ export const PORTFOLIO_CDN_BASE_URL =
 export const portfolioProjects: PortfolioProject[] = [
   {
     id: "dattachhatra-commercial-tower",
-    index: "01",
     slug: "dattachhatra-commercial-tower",
     title: "Dattachhatra Commercial Tower",
     category: "Website Design & Development",
     industry: "Commercial Real Estate",
     summary:
-      "A commercial real estate web experience crafted around cinematic scrolling, architectural storytelling, interactive property exploration and responsive performance.",
+      "How do you give a prospective tenant a feel for a building before the first visit?",
     scopeDetails:
-      "Designed to present commercial spaces with clarity and stature, pairing atmospheric scroll pacing with an intuitive Architecture showcase, responsive layouts across screen sizes and clean SEO-optimised page structure.",
-    highlights: [
-      "Cinematic scrolling experience",
-      "Interactive property exploration",
-      "Responsive design across devices",
-      "SEO-friendly structure and optimisation",
-    ],
+      "We designed the site as a walk through the tower. Visitors start outside, explore the architecture and move into the details of the commercial spaces. We developed responsive layouts so visitors can explore the tower on phones, tablets and desktops.",
     visualTheme: "dark-architectural",
     screenshots: [
       {
@@ -75,7 +48,7 @@ export const portfolioProjects: PortfolioProject[] = [
         url: `${PORTFOLIO_CDN_BASE_URL}/data-home.webp`,
         alt: "Dattachhatra Commercial Tower website homepage preview featuring dark architectural hero storytelling",
         description:
-          "Primary landing experience introducing the commercial tower with cinematic visual pacing.",
+          "The opening shot gives visitors a sense of the tower’s scale.",
         width: 1901,
         height: 856,
         chromeUrl: "dattachhatra-tower / home",
@@ -86,51 +59,23 @@ export const portfolioProjects: PortfolioProject[] = [
         url: `${PORTFOLIO_CDN_BASE_URL}/data-archi.webp`,
         alt: "Dattachhatra Commercial Tower architecture page preview displaying spatial and design details",
         description:
-          "Dedicated architecture view highlighting structural design and commercial space exploration.",
+          "The architecture page brings individual spaces into focus.",
         width: 1897,
         height: 870,
         chromeUrl: "dattachhatra-tower / architecture",
       },
     ],
-    externalLink: {
-      label: "View Source Repository",
-      href: "https://github.com/Molza01/Dattachhatra-website",
-      kind: "repository",
-    },
-    chapters: [
-      {
-        label: "01 Arrival",
-        headline: "Architectural first impression",
-        detail:
-          "Wide-format spatial framing introduces the tower's presence before guiding visitors into key commercial specifications.",
-        meta: "Desktop Storytelling",
-      },
-      {
-        label: "02 Architecture",
-        headline: "Interactive property exploration",
-        detail:
-          "Structured architectural storytelling lets prospective tenants explore commercial spaces effortlessly.",
-        meta: "Spatial Navigation",
-      },
-    ],
   },
   {
     id: "sage-partners",
-    index: "02",
     slug: "sage-partners",
     title: "Sage Partners",
     category: "Website Design & Development",
     industry: "Executive Search & Recruitment",
     summary:
-      "A calm, corporate digital presence for an executive search and recruitment firm, balancing editorial clarity, responsive craft, confidential enquiry pathways and SEO optimisation.",
+      "How do you invite a conversation about a leadership role when discretion comes first?",
     scopeDetails:
-      "Structured to convey institutional credibility and human judgement, organising leadership search positioning, company overview and confidential client and candidate enquiries with refined typographic hierarchy.",
-    highlights: [
-      "Professional corporate design",
-      "Responsive experience across devices",
-      "Confidential enquiry functionality",
-      "SEO optimisation and clean architecture",
-    ],
+      "We gave hiring teams and candidates a clear introduction to the firm, space to read about its approach and a private way to get in touch. We developed responsive pages that keep the text readable and the enquiry form easy to use on any screen.",
     visualTheme: "ivory-stone",
     screenshots: [
       {
@@ -139,7 +84,7 @@ export const portfolioProjects: PortfolioProject[] = [
         url: `${PORTFOLIO_CDN_BASE_URL}/sage-partners-home.webp`,
         alt: "Sage Partners executive search website homepage preview with refined corporate design",
         description:
-          "Homepage welcoming leadership hiring partners and senior executives with calm authority.",
+          "The homepage introduces the firm to hiring teams and candidates.",
         width: 1901,
         height: 867,
         chromeUrl: "sagepartners.in",
@@ -150,72 +95,10 @@ export const portfolioProjects: PortfolioProject[] = [
         url: `${PORTFOLIO_CDN_BASE_URL}/sage-partners-about.webp`,
         alt: "Sage Partners about page preview presenting executive search philosophy and firm background",
         description:
-          "About page detailing firm perspective, advisory approach and executive search standards.",
+          "The About page explains how Sage approaches a leadership search.",
         width: 1910,
         height: 838,
         chromeUrl: "sagepartners.in/about",
-      },
-    ],
-    externalLink: {
-      label: "Visit Website",
-      href: "https://sagepartners.in",
-      kind: "live",
-    },
-    chapters: [
-      {
-        label: "Homepage",
-        headline: "Clarity & leadership trust",
-        detail:
-          "Editorial typography and restrained spacing convey institutional credibility for senior hiring partners.",
-        meta: "Brand Presence",
-      },
-      {
-        label: "About",
-        headline: "Executive search philosophy",
-        detail:
-          "Structured firm narrative communicating discretion, judgement and advisory depth.",
-        meta: "Firm Overview",
-      },
-    ],
-  },
-  {
-    id: "softberry",
-    index: "03",
-    slug: "softberry",
-    title: "Softberry",
-    category: "Digital Marketing",
-    summary:
-      "A focused digital marketing engagement aligning brand communication, audience discovery and campaign consistency.",
-    scopeDetails:
-      "Built around practical audience understanding and consistent digital communication, strengthening how the brand presents itself online across selected marketing touchpoints.",
-    highlights: [
-      "Audience-aligned messaging",
-      "Structured campaign planning",
-      "Consistent visual identity",
-    ],
-    visualTheme: "campaign-illustrative",
-    isIllustrative: true,
-    chapters: [
-      {
-        label: "Discovery",
-        headline: "Audience-first positioning",
-        detail:
-          "Messaging angles shaped around genuine customer interests rather than generic promotional noise.",
-        meta: "Audience Strategy",
-      },
-      {
-        label: "Creative",
-        headline: "Cohesive campaign presentation",
-        detail:
-          "Unified visual tone across digital placements keeps the brand recognisable at every touchpoint.",
-        meta: "Creative Direction",
-      },
-      {
-        label: "Momentum",
-        headline: "Ongoing campaign refinement",
-        detail:
-          "Continuous review of audience response informs clearer creative iterations over time.",
-        meta: "Iterative Growth",
       },
     ],
   },

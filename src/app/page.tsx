@@ -4,13 +4,21 @@ import { CinematicHero } from "@/components/hero/CinematicHero";
 import { PortfolioSection } from "@/components/sections/PortfolioSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { siteConfig } from "@/config/site";
+import { publicOrigin } from "@/config/launch";
 import { officialServices, servicesList } from "@/config/services";
+
+export const metadata = {
+  alternates: publicOrigin ? { canonical: publicOrigin + "/" } : undefined,
+};
 
 export default function HomePage() {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteConfig.name,
+    url: publicOrigin,
+    logo: publicOrigin && publicOrigin + "/images/brand/growfinity-logo.png",
+    location: { "@type": "City", name: "Pune" },
     description: siteConfig.description,
     slogan: siteConfig.tagline,
     email: siteConfig.contact.email,
@@ -18,7 +26,7 @@ export default function HomePage() {
     knowsAbout: [
       "Meta Ads Management",
       "Google Ads Management",
-      "YouTube Promotion Services",
+      "YouTube Boosting Services",
       "LinkedIn Boosting Services",
       "Website Design and Development",
       "SEO Services",

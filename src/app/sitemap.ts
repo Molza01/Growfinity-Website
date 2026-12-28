@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { publicOrigin } from "@/config/launch";
 
-// Intentionally empty until an approved production domain and launch are supplied.
-export default function sitemap(): MetadataRoute.Sitemap { return []; }
+export default function sitemap(): MetadataRoute.Sitemap {
+  return publicOrigin ? [{ url: publicOrigin + "/" }] : [];
+}

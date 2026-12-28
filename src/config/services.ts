@@ -26,7 +26,7 @@ export const officialServices: StudioService[] = [
     shortLabel: "Meta & Google Ads",
     heading: "Where do your customers look for you?",
     summary:
-      "We plan your budget across Google, Facebook and Instagram. If your customers prefer WhatsApp, we can take them straight from an ad to a chat.",
+      "We research your buyers and competitors before planning campaigns on Google, Facebook and Instagram. We track which audiences bring in qualified enquiries.",
     highlights: [
       "Facebook & Instagram advertising",
       "WhatsApp-focused campaigns",
@@ -228,7 +228,7 @@ export const servicesList: ServiceItem[] = [
     id: "seo-optimisation",
     number: "06",
     slug: "seo-optimisation",
-    title: "SEO Optimisation",
+    title: "Search Engine Optimisation",
     shortTitle: "On-Page & Technical Search",
     groupLabel: "SEO & Digital Marketing",
     description:
@@ -248,7 +248,7 @@ export const servicesList: ServiceItem[] = [
     shortTitle: "Strategy & Audience Research",
     groupLabel: "SEO & Digital Marketing",
     description:
-      "We look at where your enquiries come from and help you decide which channels deserve more of your time and budget.",
+      "We research your market, build a growth plan and carry it out each week. Every two weeks we report on visibility, spending and customer enquiries.",
     focusAreas: [
       "Digital marketing strategy",
       "Audience & competitor research",

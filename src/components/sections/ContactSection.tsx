@@ -1,336 +1,139 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Copy, Mail, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Phone, Plus, Send } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { officialServices, servicesList } from "@/config/services";
+import { servicesList } from "@/config/services";
+import styles from "./ContactSection.module.css";
 
-type FormValues = {
-  name: string;
-  email: string;
-  service: string;
-  message: string;
+const topics = {
+  "meta-ads": ["Meta Ads", "Who should see your ads?", "We sell handmade bags and want more orders from Instagram."],
+  "google-ads": ["Google Ads", "What do customers search for?", "We want calls from people searching for a kitchen designer in Pune."],
+  "website-design-development": ["Website", "What should visitors be able to do?", "We want customers to check availability and book a studio online."],
+  "branding-creative-design": ["Branding", "What should people remember?", "Our coffee needs packaging that stands out on a crowded shelf."],
+  "seo-optimisation": ["SEO", "Where do you want to be found?", "We want our Baner showroom to appear in local furniture searches."],
+  "youtube-linkedin-boosting": ["YouTube & LinkedIn", "Who should discover your content?", "We want our product demos to reach more founders on LinkedIn."],
+  "digital-marketing": ["Digital marketing", "What would growth look like for you?", "We want to turn more of our online enquiries into showroom visits."],
 };
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
-
 export function ContactSection() {
-  const nameInputRef = useRef<HTMLInputElement>(null);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [values, setValues] = useState<FormValues>({
-    name: "",
-    email: "",
-    service: "General Growth Enquiry",
-    message: "",
-  });
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [validatedDraft, setValidatedDraft] = useState<FormValues | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [service, setService] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">("idle");
+  const [email, setEmail] = useState("");
+  const [length, setLength] = useState(0);
+  const requestId = useRef("");
+  const receipt = useRef<HTMLHeadingElement>(null);
+  const sending = status === "sending";
+  const selected = servicesList.find(item => item.title === service);
+  const [, question, example] = selected ? topics[selected.id] :
+    ["", "What would you like to change?", "We’re opening a café in Pune and want locals to find us before launch."];
 
   useEffect(() => {
-    const onSelectService = (event: Event) => {
-      const custom = event as CustomEvent<{ service?: string }>;
-      const chosen = custom.detail?.service;
-      if (!chosen) return;
-      setValues((prev) => ({ ...prev, service: chosen }));
-      setValidatedDraft(null);
-      setComposerOpen(true);
+    const select = (event: Event) => {
+      const title = (event as CustomEvent).detail?.service;
+      if (sending || !servicesList.some(item => item.title === title)) return;
+      setService(title);
+      setStatus("idle");
     };
-    window.addEventListener("growfinity:select-service", onSelectService);
-    return () => {
-      window.removeEventListener("growfinity:select-service", onSelectService);
-    };
-  }, []);
+    window.addEventListener("growfinity:select-service", select);
+    return () => window.removeEventListener("growfinity:select-service", select);
+  }, [sending]);
 
-  const validate = (next: FormValues): FormErrors => {
-    const nextErrors: FormErrors = {};
-    if (!next.name.trim() || next.name.trim().length < 2) {
-      nextErrors.name = "Please share your name (at least 2 characters).";
-    }
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!next.email.trim() || !emailPattern.test(next.email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
-    }
-    if (!next.message.trim() || next.message.trim().length < 10) {
-      nextErrors.message =
-        "Please share a short note about what you are working towards (at least 10 characters).";
-    }
-    return nextErrors;
-  };
+  useEffect(() => {
+    if (status === "sent") receipt.current?.focus();
+  }, [status]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validate(values);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      setValidatedDraft(null);
-      return;
+    if (sending) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    for (const [key, minimum] of [["name", 2], ["message", 10]] as const) {
+      const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement;
+      if (field.value.trim().length < minimum) {
+        field.setCustomValidity("Please enter at least " + minimum + " characters.");
+        field.reportValidity();
+        return;
+      }
     }
-    setValidatedDraft({ ...values });
-    setCopied(false);
-  };
-
-  const buildMailtoHref = (draft: FormValues) => {
-    const subject = `Growfinity Enquiry - ${draft.service} (${draft.name})`;
-    const body = [
-      `Name: ${draft.name}`,
-      `Email: ${draft.email}`,
-      `Area of Interest: ${draft.service}`,
-      "",
-      "Project Notes:",
-      draft.message,
-    ].join("\n");
-    return `${siteConfig.contact.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const handleCopyDraft = async () => {
-    if (!validatedDraft) return;
-    const summary = `Name: ${validatedDraft.name}\nEmail: ${validatedDraft.email}\nInterest: ${validatedDraft.service}\n\n${validatedDraft.message}`;
+    setStatus("sending");
     try {
-      await navigator.clipboard.writeText(summary);
-      setCopied(true);
+      requestId.current ||= crypto.randomUUID();
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...Object.fromEntries(data), requestId: requestId.current, service: service || "General Growth Enquiry" }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!response.ok || !(await response.json()).saved) throw new Error();
+      requestId.current = "";
+      setEmail(String(data.get("email")));
+      setLength(0);
+      setStatus("sent");
     } catch {
-      setCopied(false);
+      setStatus("error");
     }
-  };
-
-  const handleOpenComposer = () => {
-    setComposerOpen(true);
-    requestAnimationFrame(() => {
-      nameInputRef.current?.focus({ preventScroll: false });
-    });
-  };
+  }
 
   return (
-    <section
-      id="contact"
-      className="contact-section"
-      aria-labelledby="contact-heading"
-    >
-      <div className="contact-ambient-arcs" aria-hidden="true">
-        <svg viewBox="0 0 1200 500" fill="none">
-          <path
-            d="M-40 420 C280 260, 560 120, 1240 60"
-            stroke="rgba(23,23,23,0.1)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M-40 470 C360 320, 680 200, 1240 160"
-            stroke="rgba(248,246,240,0.32)"
-            strokeWidth="1.5"
-          />
-        </svg>
-      </div>
-
-      <div className="section-shell contact-centered-shell">
-        <p className="eyebrow eyebrow-dark eyebrow-centered">
-          <span /> Start a conversation <span />
-        </p>
-
-        <h2 id="contact-heading" className="contact-heading">
-          What are you working on?
-        </h2>
-
-        <p className="contact-copy">
-          Tell us a little about your business and what you want to change.
-          A couple of lines is enough to start.
-        </p>
-
-        <div className="contact-cta-row">
-          <button
-            type="button"
-            className="button button-dark"
-            aria-expanded={composerOpen}
-            aria-controls="enquiry-composer-panel"
-            onClick={handleOpenComposer}
-          >
-            Write a brief{" "}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
-          <a
-            href={siteConfig.contact.emailHref}
-            className="button button-outline-dark"
-          >
-            Email us <Mail size={15} aria-hidden="true" />
-          </a>
-        </div>
-
-        <div className="contact-direct-pills">
-          <a href={siteConfig.contact.emailHref} className="contact-pill">
-            <Mail size={16} aria-hidden="true" />
-            <span>{siteConfig.contact.email}</span>
-          </a>
-          <a href={siteConfig.contact.phoneHref} className="contact-pill">
-            <Phone size={16} aria-hidden="true" />
-            <span>{siteConfig.contact.phoneDisplay}</span>
-          </a>
-        </div>
-
-        <div
-          id="enquiry-composer-panel"
-          className={`contact-composer-wrap${composerOpen ? " is-open" : ""}`}
-        >
-          <div className="contact-form-panel">
-            <div className="form-panel-header">
-              <h3>Share a quick brief</h3>
-              <p>
-                This opens a draft in your email app. You can review it before sending.
-              </p>
-            </div>
-
-            <form
-              className="enquiry-form"
-              onSubmit={handleSubmit}
-              noValidate
-              aria-label="Project enquiry form"
-            >
-              <div className="form-row-two">
-                <div className="form-field">
-                  <label htmlFor="enquiry-name">Your Name</label>
-                  <input
-                    ref={nameInputRef}
-                    id="enquiry-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="e.g. Aarav Mehta"
-                    value={values.name}
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? "err-name" : undefined}
-                    onChange={(e) =>
-                      setValues((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                  />
-                  {errors.name && (
-                    <p id="err-name" className="field-error" role="alert">
-                      {errors.name}
-                    </p>
-                  )}
-                </div>
-
-                <div className="form-field">
-                  <label htmlFor="enquiry-email">Email Address</label>
-                  <input
-                    id="enquiry-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@company.com"
-                    value={values.email}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? "err-email" : undefined}
-                    onChange={(e) =>
-                      setValues((prev) => ({ ...prev, email: e.target.value }))
-                    }
-                  />
-                  {errors.email && (
-                    <p id="err-email" className="field-error" role="alert">
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="enquiry-service">Area of Focus</label>
-                <select
-                  id="enquiry-service"
-                  name="service"
-                  value={values.service}
-                  onChange={(e) =>
-                    setValues((prev) => ({ ...prev, service: e.target.value }))
-                  }
-                >
-                  <option value="General Growth Enquiry">
-                    General Growth Enquiry
-                  </option>
-                  {officialServices.map((service) => (
-                    <option key={service.id} value={service.label}>
-                      {service.label}
-                    </option>
-                  ))}
-                  {servicesList
-                    .filter(
-                      (service) =>
-                        service.id === "meta-ads" ||
-                        service.id === "google-ads" ||
-                        service.id === "seo-optimisation" ||
-                        service.id === "digital-marketing"
-                    )
-                    .map((service) => (
-                      <option key={service.id} value={service.title}>
-                        {service.title}
-                      </option>
-                    ))}
-                </select>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="enquiry-message">
-                  What are you working towards?
-                </label>
-                <textarea
-                  id="enquiry-message"
-                  name="message"
-                  rows={3}
-                  placeholder="Share a little context about your business, goals or timeline..."
-                  value={values.message}
-                  aria-invalid={Boolean(errors.message)}
-                  aria-describedby={errors.message ? "err-message" : undefined}
-                  onChange={(e) =>
-                    setValues((prev) => ({ ...prev, message: e.target.value }))
-                  }
-                />
-                {errors.message && (
-                  <p id="err-message" className="field-error" role="alert">
-                    {errors.message}
-                  </p>
-                )}
-              </div>
-
-              <button type="submit" className="button button-dark form-submit">
-                Prepare Email Brief{" "}
-                <ArrowUpRight size={15} aria-hidden="true" />
+    <section id="contact" className="contact-section" aria-labelledby="contact-heading">
+      <div className={`section-shell ${styles.layout}`}>
+        <div>
+          <h2 id="contact-heading" className={styles.heading}>What’s next for your business?</h2>
+          <p className={styles.intro}>Pick a starting point, or just tell us what you have in mind.</p>
+          <div className={styles.topics} role="group" aria-label="Choose a service">
+            {servicesList.map(({ id, title }) => (
+              <button key={id} type="button" disabled={sending} aria-pressed={service === title}
+                onClick={() => {
+                  setService(service === title && status !== "sent" ? "" : title);
+                  setStatus("idle");
+                }}>
+                {service === title ? <Check size={16}/> : <Plus size={16}/>}
+                {topics[id][0]}
               </button>
-            </form>
-
-            {validatedDraft && (
-              <div className="draft-ready-box" role="status" aria-live="polite">
-                <p className="draft-ready-title">
-                  Your enquiry brief is ready to send.
-                </p>
-                <p className="draft-ready-note">
-                  Click below to open this pre-filled message in your email app,
-                  or copy it to reach us at {siteConfig.contact.email} or{" "}
-                  {siteConfig.contact.phoneDisplay}.
-                </p>
-                <div className="draft-ready-actions">
-                  <a
-                    href={buildMailtoHref(validatedDraft)}
-                    className="button button-dark"
-                  >
-                    Open in Email App{" "}
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
-                  <button
-                    type="button"
-                    className="button button-outline-dark"
-                    onClick={handleCopyDraft}
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={15} aria-hidden="true" /> Copied Brief
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={15} aria-hidden="true" /> Copy Brief
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
+            ))}
           </div>
+          <a className={styles.call} href={siteConfig.contact.phoneHref}>
+            <Phone size={16}/> {siteConfig.contact.phoneDisplay} <ArrowUpRight size={16}/>
+          </a>
+        </div>
+        <div className={styles.paper}>
+          {status === "sent" ? (
+            <div className={styles.receipt}>
+              <Check size={44}/>
+              <h3 ref={receipt} tabIndex={-1}>We’ve got your enquiry.</h3>
+              <p>We’ll review your brief and reply to <strong>{email}</strong>.</p>
+              <button className="button button-dark" onClick={() => { setService(""); setStatus("idle"); }}>
+                Send another enquiry <Plus size={16}/>
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={submit} aria-label="Project enquiry" aria-busy={sending}>
+              <fieldset disabled={sending}>
+                <legend aria-live="polite"><span key={service}>{service || "Your project"}</span></legend>
+                <input hidden name="website" autoComplete="off" tabIndex={-1}/>
+                <label>Your name
+                  <input name="name" required autoComplete="name" maxLength={100} placeholder="Full name"
+                    onInput={e => e.currentTarget.setCustomValidity("")}/>
+                </label>
+                <label>Email address
+                  <input name="email" required type="email" pattern=".+@.+[.].+" autoComplete="email" maxLength={254} placeholder="you@company.com"/>
+                </label>
+                <label><span aria-live="polite">{question}</span>
+                  <textarea name="message" rows={3} required maxLength={2000} placeholder={example}
+                    onInput={e => { e.currentTarget.setCustomValidity(""); setLength(e.currentTarget.value.length); }}/>
+                </label>
+                <small>{length < 10 ? "At least 10 characters" : length + " / 2000"}</small>
+                {status === "error" && <p role="alert">We couldn’t confirm your enquiry. Your details are still here. Please try again or call <a href={siteConfig.contact.phoneHref}>{siteConfig.contact.phoneDisplay}</a>.</p>}
+                <div className={styles.actions}>
+                  <button className="button button-dark" type="submit">
+                    {sending ? "Sending…" : status === "error" ? "Try again" : "Send enquiry"} <Send size={16}/>
+                  </button>
+                  <a href="/privacy-policy" target="_blank" rel="noopener">How we use your details</a>
+                </div>
+              </fieldset>
+            </form>
+          )}
         </div>
       </div>
     </section>

@@ -1,35 +1,50 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { GrowthBrief } from "./GrowthBrief";
+import { CampaignVisual } from "./CampaignVisual";
 import { processStages } from "@/config/process";
 import { servicesList } from "@/config/services";
 import styles from "./CampaignJourney.module.css";
 
 const scenes = [
-  ["services", "Our services", "Where would you start?", ""],
-  ["service-youtube-linkedin-boosting", "YouTube promotion", "Hear that fizz?", "We open on the crack of the tab. Before anyone can skip, they’ve heard the fizz and seen the can. We test different cuts to see which one keeps people watching."],
-  ["linkedin", "LinkedIn promotion", "Who stocks the fridge?", "A café owner needs to know more than how it tastes. We’d put a wholesale offer in front of buyers and invite them to request a sample."],
-  ["service-website-design-development", "Website design & development", "A six-pack in a few taps.", "We build the page behind the ad. On a phone, you can check delivery, choose a pack and see the full price before you pay."],
-  ["service-seo-optimisation", "SEO & digital marketing", "What’s in the can?", "People search for ingredients, sugar content and stockists. We use those questions to plan useful pages, then track which searches lead to orders."],
-  ["service-branding-creative-design", "Branding & creative design", "You’d know it anywhere.", "The tall lettering. That yellow label. We carry the same details from the can to the shop display, so the drink you saw yesterday is easy to spot today."],
-  ["about", "About Growfinity Digital Solutions", "Back in the studio.", "We’re a team of designers, developers and marketers in Pune. We made up Zest to show you how we work together. With your business, we start with a conversation."],
-  ...processStages.map((step,i) => [i ? "stage-"+step.number : "process", "How we work", step.title, step.description]),
+  ["services", "Our services", "Explore our services", ""],
+  ["service-youtube-linkedin-boosting", "YouTube Boosting", "Open with the fizz.", "We test different opening shots, promote the cut viewers keep watching and track visits to the shop."],
+  ["linkedin", "LinkedIn Boosting", "Get on the menu.", "We put a wholesale offer in front of cafe owners and buyers, then track requests for samples."],
+  ["service-website-design-development", "Website design & development", "From a sip to a six-pack.", "We design and build a mobile-friendly shop where customers can choose a pack and check delivery before paying."],
+  ["service-seo-optimisation", "Search engine optimisation", "Where can I buy it?", "We build stockist pages around local searches, improve how Google reads them and track visits from unpaid results."],
+  ["service-branding-creative-design", "Branding & creative design", "One look, from can to coaster.", "We pair blood orange red with cream lettering so customers recognise Zest on the shelf, at the counter and on the way home."],
+  ["service-digital-marketing", "Digital marketing strategy", "One launch, two audiences.", "We plan the week around two goals for Zest. Online shoppers place orders. Cafe owners request samples. We measure each separately."],
+  ["about", "About Growfinity Digital Solutions", "Get found. Get chosen.", "We’re a digital agency in Pune. We design your brand, build your website and run ads that bring people to it. Then we track the calls, bookings and orders that matter to you."],
+  ...processStages.map((step,i) => [i ? "stage-"+step.number : "process", step.label, step.title, step.description]),
 ];
 
-const aliases: Record<number,string> = {4:"service-digital-marketing",6:"philosophy"};
-const labels = ["Explore", "YouTube", "LinkedIn", "Website", "Search", "Brand", "About"];
-const targets: Record<string,string> = {"meta-ads":"meta-campaign","google-ads":"google-campaign"};
-export const chapterStart = 3.3;
+const aliases: Record<number,string> = {7:"philosophy"};
+const labels = ["Explore", "YouTube", "LinkedIn", "Website", "SEO", "Brand", "Strategy", "About", "Research", "Competitors", "Week", "Reports"];
+const serviceLinks = [
+  ["Branding & creative design", "service-branding-creative-design", "Give the product a recognisable look."],
+  ["Website design & development", "service-website-design-development", "Turn a first visit into an order."],
+  ["Search engine optimisation", "service-seo-optimisation", "Help local buyers find a stockist."],
+  ["Digital marketing strategy", "service-digital-marketing", "Plan the week around customer goals."],
+  ["YouTube Boosting", "service-youtube-linkedin-boosting", "Test the opening shot of a short video."],
+  ["LinkedIn Boosting", "linkedin", "Reach buyers for cafes and shops."],
+  ["Google Ads", "google-campaign", "Match the offer to a search."],
+  ["Meta Ads", "meta-campaign", "Compare Instagram and Facebook ads."],
+];
+export const placementTurn = 0.65;
+export const searchStart = placementTurn + 0.95;
+export const chapterStart = searchStart + 1.05;
 export const journeyLength = chapterStart + scenes.length - .5;
 
 export function ChapterAnchors() {
-  return scenes.map(([id],i) => <div key={id} className={styles.anchor} data-marker style={{top:`calc(var(--approach, 0px) + ${(chapterStart+i)*100}svh)`}}>
+  return scenes.map(([id],i) => <div key={id} className={styles.anchor} data-marker style={{"--marker-top":`calc(var(--approach, 0px) + ${(chapterStart+i)*100}svh)`} as CSSProperties}>
     <div id={id} />{aliases[i] && <div id={aliases[i]}/>}
   </div>);
 }
 
-function Can() {
+function Can({ turn }: { turn: number }) {
   return <div className={styles.camera} aria-hidden="true">
     <div data-model className={styles.model}>
+      <div className={styles.spin} style={{transform: "rotateY(" + turn + "deg)"}}>
       {Array.from({length:48},(_,i) => <i key={i} style={{
         "--light": "rgba(49,12,0,"+(.21*(1-Math.cos((i-20)*Math.PI/24)))+")",
         transform:`rotateY(${(i-23.5)*7.5}deg) translateZ(.5em)`,
@@ -37,49 +52,66 @@ function Can() {
       } as CSSProperties}/>)}
       <b className={styles.lid}><span/></b>
       <b className={styles.base}/>
+      </div>
     </div>
   </div>;
 }
 
 export function CampaignJourney() {
+  const [goal, setGoal] = useState(0);
+  const [highlight, setHighlight] = useState<number | null>(null);
+  const turn = highlight === null ? 0 : (highlight < 4 ? -1 : 1) * (12 + highlight % 4 * 8);
   return <div data-journey className={styles.journey}>
     <div className={styles.studio} data-studio />
-    <Can/>
+    <Can turn={turn}/>
     {scenes.map(([id,label,title,copy],i) => {
       const service = servicesList.find(item=>"service-"+item.id === (i === 2 ? scenes[1][0] : id));
-      const step = processStages[i-7];
-      return <section key={id} data-slug={id} className={styles.panel} data-panel data-side={i===6?"center":i%2 || step ?"right":"left"}>
+      const step = processStages[i - (scenes.length - processStages.length)];
+      const inBrief = id === "about" || Boolean(step);
+      return <section key={id} data-slug={id} className={styles.panel} data-example={service || inBrief ? "" : undefined} data-brief={inBrief ? "" : undefined} data-panel data-side={inBrief ? (id === "process" || id === "stage-03" ? "right" : "left") : i%2 ? "right" : "left"}>
         <div className={styles.copy}>
-          {i===1 && <div aria-hidden="true" className={styles.viewfinder}><span>REC</span><b>00:00:06</b></div>}
-          {i===2 && <div aria-hidden="true" className={styles.wholesale}><b>Stock Zest</b><span>Wholesale enquiries &#8599;</span></div>}
-          {i===3 && <div aria-hidden="true" className={styles.store}><b>zest</b><span>Six cans &nbsp; &middot; &nbsp; Add to bag +</span></div>}
-          {i===5 && <div aria-hidden="true" className={styles.swatch}><i/><i/><i/></div>}
-          {step && i<10 && <div aria-hidden="true" className={styles.dial}/>}
-          <p className={styles.label}>{label}{step && "   /   "+step.number}</p>
-          <h2>{title}</h2>
-          {i===0 ? <nav aria-label="Service index">{servicesList.map(s=><a key={s.id} href={"#"+(targets[s.id] || "service-"+s.id)}>{s.title}<ArrowUpRight size={17}/></a>)}</nav> :
-          <p className={styles.body}>{copy}</p>}
+          {i === 0 ? (
+            <>
+              <h2>{title}</h2>
+              <nav className={styles.index} aria-label="Service index"
+                onPointerLeave={() => setHighlight(null)} onBlur={() => setHighlight(null)}>
+                {serviceLinks.map(([name, target], index) => (
+                  <a key={target} href={"#" + target}
+                    onPointerEnter={() => setHighlight(index)} onFocus={() => setHighlight(index)}
+                    onClick={() => setHighlight(null)}>
+                    {name}<ArrowUpRight size={19} aria-hidden="true" />
+                  </a>
+                ))}
+              </nav>
+              <p className={styles.hint}>{highlight === null ? "Choose a service to see it in action." : serviceLinks[highlight][2]}</p>
+            </>
+          ) : (
+            <>
+              <p className={styles.label}>{label}</p>
+              <h2>{title}</h2>
+              <p className={styles.body}>{copy}</p>
+            </>
+          )}
           {step && <p className={styles.note}>{step.collaborationNote}</p>}
           {service && <a className={styles.link} href="#contact" onClick={()=>window.dispatchEvent(new CustomEvent("growfinity:select-service",{detail:{service:service.title}}))}>Talk to us <ArrowUpRight size={17}/></a>}
-          {i===6 && <a className={styles.link} href="#process">How we work &darr;</a>}
-          {i===10 && <a className={styles.link} href="#work">See our work &darr;</a>}
+          {id==="about" && <a className={styles.link} href="#process">How we work &darr;</a>}
+          {i===scenes.length-1 && <a className={styles.link} href="#work">See our work &darr;</a>}
         </div>
+        {inBrief && <div className={styles.visual} data-visual>
+          <GrowthBrief slug={id} goal={goal} onGoal={setGoal} />
+        </div>}
+        {service && <div className={styles.visual} data-visual><CampaignVisual slug={id} /></div>}
       </section>;
     })}
     <nav className={styles.rail} aria-label="Campaign chapters">
-      {scenes.map(([id],i)=><a key={id} href={"#"+id}>{labels[i] || processStages[i-7].number}</a>)}
+      {scenes.map(([id],i)=><a key={id} href={"#"+id}>{labels[i]}</a>)}
     </nav>
   </div>;
 }
 
-// x, y, scale, pitch, spin, roll. The overhead view turns the pull tab into a dial.
-const poses = [
-  [73,51,1, -12,0,12],[28,51,1.14,-19,-12,-14],[73,50,.85,-8,10,8],
-  [28,50,.84,-15,-5,-9],[73,51,1.75,-86,142,0],[28,51,1.14,-10,360,14],
-  [50,82,.27,-12,362,-9],[26,51,1.65,-90,360,0],[26,51,1.65,-90,450,0],
-  [26,51,1.65,-90,540,0],[26,51,1,-12,720,-12]
-];
-const colors = ["#ffdbb1","#441311","#19283a","#f5e9d3","#f8b860","#8f2216","#231811","#281917","#43221c","#633027","#f8f6f0"];
+// The can only appears during the transition into the service selector.
+const poses = [[50,56,.76,-12,0,10], [28,51,1.14,-19,-12,-14]];
+const colors = ["#ffdbb1","#441311","#19283a","#f5e9d3","#f7d8bc","#881f13","#2a3831","#231811","#281917","#43221c","#633027","#f8f6f0"];
 const clamp = (v:number)=>Math.max(0,Math.min(1,v));
 const smooth = (x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
 
@@ -88,6 +120,7 @@ export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
   const model = root.querySelector<HTMLElement>("[data-model]")!;
   const studio = root.querySelector<HTMLElement>("[data-studio]")!;
   const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel]"));
+  const visuals = panels.map(panel => panel.querySelector<HTMLElement>("[data-visual]"));
   const rail = root.querySelectorAll(":scope > nav > a");
   let origin:number[] = [];
   const measure = ()=>{
@@ -96,34 +129,47 @@ export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
   };
   measure();
   const draw = (progress:number)=>{
-    const p=Math.min(poses.length-1,progress-chapterStart);
-    const entry=smooth((p+.86)/.8);
+    const p=Math.min(panels.length-1,progress-chapterStart);
+    const entry=smooth((p+.75)/.72);
     root.style.visibility=entry ? "visible":"hidden";
     root.inert=entry<.6;
-    root.style.opacity=String(smooth((p+.86)/.36));
+    root.style.opacity=String(smooth((p+.75)/.36));
     if(!entry)return;
-    const i=Math.max(0,Math.floor(p)), next=Math.min(i+1,poses.length-1);
-    const t=p<0?entry:smooth((p-i-.12)/.76);
-    const from=p<0?origin:poses[i], to=p<0?poses[0]:poses[next];
-    const [x,y,size,pitch,spin,roll]=from.map((v,k)=>v+(to[k]-v)*t);
-    model.parentElement!.style.perspectiveOrigin=x+"% "+y+"%";
-    model.style.left=x+"%";
-    model.style.top=y+"%";
-    model.style.transform=`translate(-50%,-50%) scale(${size}) rotateZ(${roll}deg) rotateX(${pitch}deg) rotateY(${spin + (i < 3 && p>=0 ? 51*Math.sin(Math.PI*t) : 0)}deg)`;
+    const i=Math.max(0,Math.floor(p)), next=Math.min(i+1,panels.length-1);
+    // Before chapter zero, entry drives only the can. Keep the service index background light.
+    const t=smooth((p-i-.12)/.76);
+    const camera = model.parentElement!;
+    const opacity = 1 - smooth((p - .1) / .38);
+    camera.style.opacity = String(opacity);
+    camera.style.visibility = opacity ? "visible" : "hidden";
+    if (opacity) {
+      const from = p < 0 ? origin : poses[0];
+      const to = p < 0 ? poses[0] : poses[1];
+      const [x,y,size,pitch,spin,roll] = from.map((v,k) => v + (to[k]-v)*(p < 0 ? entry : t));
+      camera.style.perspectiveOrigin = x+"% "+y+"%";
+      model.style.left = x+"%";
+      model.style.top = y+"%";
+      const yaw = spin + (p >= 0 ? 51*Math.sin(Math.PI*t) : 0);
+      model.style.transform = "translate(-50%,-50%) scale("+size+") rotateZ("+roll+"deg) rotateX("+pitch+"deg) rotateY("+yaw+"deg)";
+    }
     root.style.backgroundColor=`color-mix(in srgb, ${colors[i]} ${100-100*t}%, ${colors[next]})`;
-    root.style.color=(p>=.5 && p<2.5)||(p>=4.5 && p<9.5)?"#fff7ed":"#201712";
-    studio.style.opacity=String(.58*smooth(1-Math.abs(p-6)));
+    root.style.color=(p>=.5 && p<2.5)||(p>=4.5 && p<10.5)?"#fff7ed":"#201712";
+    studio.style.opacity=String(.6*smooth(1-Math.abs(p-7)));
     panels.forEach((panel,index)=>{
       const d=index-p;
-      const alpha=1-smooth((Math.abs(d)-.16)/.34);
+      const alpha=index >= 7 ? 1-smooth((Math.abs(d)-.34)/.26) : 1-smooth((Math.abs(d)-.25)/.4);
       panel.style.visibility=alpha?"visible":"hidden";
       panel.style.opacity=String(alpha);
-      panel.inert=Math.abs(d)>.5;
-      if(alpha)panel.style.transform=index>=7?`translateX(${d*66}%)`:`translateY(${d*12}%)`;
+      panel.inert=Math.round(p)!==index;
+      if (alpha) {
+        panel.style.transform = "translateY(" + d * 7 + "%)";
+        const visual = visuals[index];
+        if (visual) visual.style.transform = "translateY(" + d * 15 + "%) scale(" + (1 - Math.abs(d) * .14) + ")";
+      }
       rail[index]?.toggleAttribute("data-current",Math.round(p)===index);
     });
   };
   return {draw,measure,reset:()=>{
-    [root,model,model.parentElement!,studio,...panels].forEach(el=>{el.removeAttribute("style");el.inert=false});
+    [root,model,model.parentElement!,studio,...panels,...visuals.filter((el): el is HTMLElement => el !== null)].forEach(el=>{el.removeAttribute("style");el.inert=false});
   }};
 }

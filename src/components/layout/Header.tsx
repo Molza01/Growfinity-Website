@@ -65,6 +65,9 @@ export function Header() {
     }
     lastFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : menuToggleRef.current;
     requestAnimationFrame(() => firstMobileLinkRef.current?.focus());
+    const desktop = window.matchMedia("(width > 640px)");
+    const closeOnResize = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnResize);
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
     const keepFocusInsideMenu = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
@@ -79,6 +82,7 @@ export function Header() {
     window.addEventListener("keydown", closeOnEscape);
     window.addEventListener("keydown", keepFocusInsideMenu);
     return () => {
+      desktop.removeEventListener("change", closeOnResize);
       window.removeEventListener("keydown", closeOnEscape);
       window.removeEventListener("keydown", keepFocusInsideMenu);
     };

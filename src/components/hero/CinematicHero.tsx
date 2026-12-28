@@ -1,31 +1,40 @@
-"use client";
-
-import { useLayoutEffect, useState } from "react";
+import Image from "next/image";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { MetaCampaign } from "../sections/MetaCampaign";
-import { FrameCanvas } from "./FrameCanvas";
+import styles from "./StudioHero.module.css";
 
 export function CinematicHero() {
-  const [enabled, setEnabled] = useState(false);
-  useLayoutEffect(() => {
-    let disposed = false;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const small = window.matchMedia("(max-width: 640px)");
-    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean; effectiveType?: string } }).connection;
-    const shouldAnimate = () => !reduced.matches && !small.matches && !connection?.saveData && !["2g", "slow-2g"].includes(connection?.effectiveType ?? "");
-    // Queue the initial media query result before paint to avoid a post-hydration height jump.
-    queueMicrotask(() => { if (!disposed) setEnabled(shouldAnimate()); });
-    const update = () => { if (!disposed) setEnabled(shouldAnimate()); };
-    reduced.addEventListener("change", update);
-    small.addEventListener("change", update);
-    connection?.addEventListener("change", update);
-    return () => { disposed = true; reduced.removeEventListener("change", update); small.removeEventListener("change", update); connection?.removeEventListener("change", update); };
-  }, []);
   return (
-    <div className={enabled ? "home-journey connected" : "home-journey"}>
-      <section id="home" className={enabled ? "cinematic-hero is-animated" : "cinematic-hero is-static"} aria-label="Growfinity introduction">
-        <FrameCanvas enabled={enabled} />
+    <>
+      <section id="home" className={styles.hero} aria-labelledby="hero-heading">
+        <Image
+          className={styles.desk}
+          src="/images/campaign/studio-desk.webp"
+          alt=""
+          width={1672}
+          height={941}
+          preload
+        />
+        <div className={styles.copy}>
+          <p className={styles.location}>Digital marketing agency in Pune</p>
+          <h1 id="hero-heading">
+            From logo <span>to checkout.</span>
+          </h1>
+          <p className={styles.description}>
+            We design your brand, build your website and help customers find you
+            through search and social media.
+          </p>
+          <div className={styles.actions}>
+            <a className="button button-dark" href="#services">
+              Explore services <ArrowDown size={16} aria-hidden="true" />
+            </a>
+            <a className={styles.contact} href="#contact">
+              Talk to us <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </section>
-      <MetaCampaign connected={enabled} />
-    </div>
+      <MetaCampaign connected={false} />
+    </>
   );
 }

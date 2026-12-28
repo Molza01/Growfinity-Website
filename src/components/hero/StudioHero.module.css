@@ -1,0 +1,102 @@
+/* Normal document flow keeps the next campaign directly below the desk. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: max(100svh, 44vw);
+  display: grid;
+  align-items: center;
+  padding: calc(var(--navbar-top) + var(--site-header-height) + 24px) 4vw max(42svh, 18vw);
+  background: #f9e5d0;
+  color: #231c18;
+}
+
+.desk {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 94%;
+  object-fit: cover;
+  object-position: 54% 18%;
+  mask-image: linear-gradient(transparent, black 36%);
+}
+
+.copy { text-align: center; }
+.location {
+  color: #70412c;
+  font-size: clamp(14px, 1.16vw, 19px);
+  font-weight: 700;
+}
+
+.copy h1 {
+  margin: clamp(10px, 1.65svh, 24px) 0;
+  font-size: min(7.7vw, 11.4svh, 154px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -.055em;
+}
+.copy h1 span { color: #a32f16; white-space: nowrap; }
+
+.description {
+  max-width: 52ch;
+  margin: auto;
+  font-size: clamp(16px, 1.38vw, 23px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: #49352a;
+  text-wrap: balance;
+}
+
+.actions, .contact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.actions {
+  margin-top: clamp(18px, 3svh, 36px);
+  gap: clamp(20px, 2.25vw, 40px);
+}
+.contact {
+  min-height: 46px;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.contact svg { transition: transform .25s ease; }
+.contact:hover svg { transform: translate(3px, -3px); }
+.actions a:focus-visible { outline-color: #802b15; }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .hero { padding-inline: 5vw; padding-bottom: 39svh; }
+  .desk { height: 80%; object-position: 68% 0; }
+  .copy h1 { font-size: min(12.8vw, 9svh); line-height: 1.06; }
+  .copy h1 span { display: block; }
+  .description { max-width: 36ch; }
+  .actions { flex-wrap: wrap; row-gap: 4px; }
+  .actions a:first-child { padding-inline: 16px; gap: 8px; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero { padding-top: 86px; padding-bottom: 32svh; }
+  .copy h1 { font-size: min(7vw, 11svh); }
+  .copy h1 span { display: inline; }
+  .description { max-width: 56ch; font-size: 15px; }
+  .desk { height: 77%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy { animation: settle .6s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes settle { from { transform: translateY(12px); opacity: .7; } }
+
+  @supports (animation-timeline: view()) {
+    .hero { view-timeline-name: --studio; }
+    .desk {
+      transform-origin: 50% 80%;
+      animation: push-in linear both;
+      animation-timeline: --studio;
+      animation-range: exit 0% exit 85%;
+    }
+    @keyframes push-in { to { transform: scale(1.045); } }
+  }
+}

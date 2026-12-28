@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { GoogleSearch } from "./GoogleSearch";
-import { ChapterAnchors, CampaignJourney, createJourney, journeyLength } from "./CampaignJourney";
+import { ChapterAnchors, CampaignJourney, chapterStart, createJourney, journeyLength, placementTurn, searchStart } from "./CampaignJourney";
 import styles from "./MetaCampaign.module.css";
 
 const placements = [
-  { name: "Instagram Stories", format: "9:16", copy: "In Stories, we fill the screen with the cold can and put the shop link right under your thumb." },
-  { name: "Facebook Feed", format: "4:5", copy: "On Facebook, we show the whole slice and put the 10% offer just below the photo." },
+  { name: "Instagram Stories", copy: "A first look at the flavour, with a direct link to the shop." },
+  { name: "Facebook Feed", copy: "A six-pack offer for returning shoppers. We track orders from the ad." },
 ];
 
 export function MetaCampaign({ connected }: { connected: boolean }) {
@@ -27,9 +27,37 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
     const start = anchor.current;
     if (!section || !object || !start) return;
     const stage = section.querySelector<HTMLElement>("[data-monitor-screen]")!;
+    // Rotation changes the journey from a stack to a pinned scene. Preserve the
+    // chapter the visitor was reading instead of keeping the old pixel offset.
+    const landscape = window.matchMedia("(orientation: landscape)");
+    const panels = stage.querySelectorAll<HTMLElement>("[data-panel]");
+    let chapter = "";
+    let isLandscape = landscape.matches;
+    let restoring = 0;
+    const remember = () => {
+      if (restoring || landscape.matches !== isLandscape) return;
+      const box = section.getBoundingClientRect();
+      const center = window.innerHeight / 2;
+      if (box.top > center || box.bottom < center) {
+        chapter = "";
+      } else if (navigate.current && box.top >= -1) {
+        chapter = "meta-campaign";
+      } else if (!navigate.current) {
+        const target = document.elementFromPoint(innerWidth / 2, center);
+        chapter = target?.closest<HTMLElement>("[data-panel]")?.dataset.slug ||
+          (target?.closest("[data-search-scene]") ? "google-campaign" : "meta-campaign");
+      }
+    };
+    const onRotate = () => {
+      isLandscape = landscape.matches;
+      cancelAnimationFrame(restoring);
+      restoring = requestAnimationFrame(() => {
+        if (chapter) document.getElementById(chapter)?.scrollIntoView({ behavior: "instant", block: "start" });
+        restoring = 0;
+      });
+    };
     const mobile = gsap.matchMedia();
-    mobile.add("(max-width: 899px), (max-height: 639px), (prefers-reduced-motion: reduce)", () => {
-      const panels = stage.querySelectorAll<HTMLElement>("[data-panel]");
+    mobile.add("(width < 900px), (height < 640px), (orientation: portrait), (prefers-reduced-motion: reduce)", () => {
       const markers = section.querySelectorAll<HTMLElement>("[data-marker]");
       const google = stage.querySelector<HTMLElement>("[data-search-scene]")!;
       const googleMarker = searchAnchor.current!;
@@ -57,7 +85,7 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
       }
     });
     const media = gsap.matchMedia();
-    media.add("(min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)", () => {
+    media.add("(min-width: 900px) and (min-height: 640px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)", () => {
       const search = stage.querySelector<HTMLElement>("[data-search-scene]")!;
       const layout = stage.querySelector<HTMLElement>("[data-monitor-layout]")!;
       const thumbnail = search.querySelector<HTMLElement>("[data-search-image]")!;
@@ -92,13 +120,17 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
         frame = 0;
         const progress = gsap.utils.clamp(0, journeyLength, -start.getBoundingClientRect().top / distance());
         if (progress === last) return;
+        if (landscape.matches === isLandscape && !restoring && progress > 0 && progress < journeyLength) {
+          const index = Math.round(progress - chapterStart);
+          chapter = panels[index]?.dataset.slug || (progress >= searchStart - .4 ? "google-campaign" : "meta-campaign");
+        }
         last = progress;
         journey.draw(progress);
-        const transition = gsap.utils.clamp(0, 1, progress - 1.15);
+        const transition = gsap.utils.clamp(0, 1, (progress - placementTurn - .15) / .8);
         const travel = ease(Math.min(1, transition / 0.84));
         // Derive the complete pose from scroll, never from a previously rotated
         // CSS matrix. A half-turn around Y can otherwise introduce a 180° X tilt.
-        const turn = ease(Math.min(1, progress));
+        const turn = ease(Math.min(1, progress / placementTurn));
         const depth = 1 - Math.abs(2 * turn - 1);
         const yaw = -14 + 208 * turn - 14 * travel;
         const tilt = (turn < 0.5 ? -6 : 5) * (1 - depth) * (1 - travel);
@@ -111,7 +143,7 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
         artwork.style.opacity = String(gsap.utils.clamp(0, 1, (0.92 - transition) / 0.12));
         reveal.progress(transition);
         layout.inert = transition > 0.35;
-        search.inert = transition < 0.65 || progress > 2.65;
+        search.inert = transition < 0.65 || progress > searchStart + .5;
         setActive(turn >= 0.5 ? 1 : 0);
       };
       const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -128,7 +160,7 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
       window.addEventListener("scroll", schedule, { passive: true });
       navigate.current = (index) => {
         const top = window.scrollY + start.getBoundingClientRect().top;
-        window.scrollTo({ top: top + index * distance(), behavior: "smooth" });
+        window.scrollTo({ top: top + index * placementTurn * distance(), behavior: "smooth" });
       };
       update();
       return () => {
@@ -143,7 +175,13 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
         cancelAnimationFrame(frame);
       };
     });
+    remember();
+    window.addEventListener("scroll", remember, { passive: true });
+    landscape.addEventListener("change", onRotate);
     return () => {
+      window.removeEventListener("scroll", remember);
+      landscape.removeEventListener("change", onRotate);
+      cancelAnimationFrame(restoring);
       cancelAnimationFrame(restore);
       media.revert();
       mobile.revert();
@@ -156,41 +194,41 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
   }
 
   return (
-    <section ref={scene} style={{"--length": journeyLength*100+"svh"} as React.CSSProperties} className={styles.scene} aria-labelledby="campaign-heading">
+    <section ref={scene} style={{"--length": journeyLength*100+"svh", "--search-start": searchStart*100+"svh"} as React.CSSProperties} className={styles.scene} aria-labelledby="campaign-heading">
       <div id="meta-campaign" className={styles.anchor} ref={anchor} aria-hidden="true"><div id="service-meta-ads" /></div>
       <div data-monitor-screen className={styles.stage} data-placement={active}>
         <div data-monitor-layout className={styles.layout}>
           <div className={styles.intro}>
-            <p className={styles.kicker}>Meta Ads for Instagram and Facebook</p>
-            <h2 id="campaign-heading">How do you sell a flavour online?</h2>
-            <p className={styles.description}>You can&rsquo;t taste Zest through a screen. So we start with a slice of blood orange and the beads of water on a cold can.</p>
+            <h2 id="campaign-heading">Meta Ads</h2>
+            <p className={styles.kicker}>for Instagram and Facebook</p>
+            <p className={styles.description}>Who can actually buy? For Zest, our fictional soda brand, we start with the Pune neighbourhoods where it delivers.</p>
           </div>
           <div className={styles.art} aria-hidden="true">
             <div ref={rotor} className={styles.rotor}>
               <div className={styles.story}>
                 <Image src="/images/campaign/zest.webp" alt="" fill unoptimized />
                 <span>Best served cold.</span>
-                <b>Shop Zest ↗</b>
+                <b>Shop Zest &rarr;</b>
               </div>
               <div className={styles.feed}>
-                <Image src="/images/campaign/zest.webp" alt="" width={800} height={1000} unoptimized />
+                <Image src="/images/campaign/zest.webp" alt="" width={621} height={621} unoptimized />
                 <div><strong>Blood orange, on ice.</strong><span>Save 10% on a six-pack.</span></div>
               </div>
             </div>
-            <small>Zest &middot; Sample campaign</small>
+            <small>Growfinity &middot; In-house concept</small>
           </div>
           <div className={styles.controls}>
             <div role="group" aria-label="Ad placement" className={styles.choices}>
-              {placements.map(({name,format}, index) => (
+              {placements.map(({name}, index) => (
                 <button key={name} type="button" aria-pressed={active === index} onClick={() => select(index)}>
-                  {name} <span>{format}</span>
+                  <i aria-hidden="true" className={index ? styles.facebook : styles.instagram}>{index ? "f" : null}</i>{name}
                 </button>
               ))}
             </div>
-            <p className={styles.caption}>{placements[active].copy}</p>
+            <p className={styles.caption} aria-live="polite">{placements[active].copy}</p>
             <div className={styles.links}>
               <a className="button" href="#contact" onClick={() => window.dispatchEvent(new CustomEvent("growfinity:select-service", { detail: {service: "Meta Ads"} }))}>
-                Plan your campaign <ArrowUpRight size={16} aria-hidden="true" />
+                Plan your ads <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <a href="#services">All services <ArrowDown size={15} aria-hidden="true" /></a>
             </div>

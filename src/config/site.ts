@@ -1,14 +1,14 @@
 export const siteConfig = {
   name: "Growfinity Digital Solutions",
-  tagline: "We don't just work for you. We grow with you.",
+  tagline: "From logo to checkout.",
   title:
-    "Growfinity Digital Solutions | Digital Marketing, Ads, Web Design & Branding Agency",
+    "Digital Marketing & Web Design Agency in Pune | Growfinity",
   description:
-    "Growfinity Digital Solutions is a Pune digital marketing agency offering Meta and Google Ads, SEO, branding, web design, YouTube promotion and LinkedIn boosting.",
+    "Growfinity is a Pune digital marketing agency for branding, web design and development, SEO, Google and Meta Ads, YouTube and LinkedIn boosting.",
   keywords: [
     "Meta Ads management",
     "Google Ads management",
-    "YouTube promotion services",
+    "YouTube boosting services",
     "LinkedIn boosting services",
     "website design and development",
     "SEO services",

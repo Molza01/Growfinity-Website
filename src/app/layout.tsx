@@ -1,14 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/config/site";
-import localFont from "next/font/local";
+import { publicOrigin } from "@/config/launch";
 import "./globals.css";
-
-const geist = localFont({
-  src: "../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
-  variable: "--growfinity-sans",
-  weight: "100 900",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: siteConfig.title,
@@ -16,9 +9,8 @@ export const metadata: Metadata = {
   applicationName: siteConfig.name,
   keywords: [...siteConfig.keywords],
   robots: {
-    index: false,
-    follow: false,
-    googleBot: { index: false, follow: false },
+    index: Boolean(publicOrigin),
+    follow: Boolean(publicOrigin),
   },
   openGraph: {
     title: siteConfig.title,
@@ -48,8 +40,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={geist.variable}>
+    <html lang="en-IN">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="preconnect"
           href="https://ik.imagekit.io"
