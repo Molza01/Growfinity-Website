@@ -216,7 +216,7 @@ export function GrowthBrief({ slug, goal, onGoal }: Goal & { slug: string }) {
     <div className={s.brief}>
       {slug === "about" ? <Studio/> : <>
         <div className={s.context}>
-          <span>Fictional Pune showroom · Sample data</span>
+          <span>Fictional showroom · Sample data</span>
           {slug !== "process" && <select aria-label="Showroom goal" value={goal} onChange={e => onGoal(+e.target.value)}>
             {briefs.map((b,i) => <option key={b.goal} value={i}>{b.goal}</option>)}
           </select>}

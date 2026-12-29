@@ -169,7 +169,7 @@ function GoogleAdsVisual() {
 }
 
 /* --------------------------------------------------------------------------
-   03. YouTube & LinkedIn Boosting: Wide Dual-Platform Interactive Showcase
+   03. YouTube Ads & LinkedIn Boosting: Wide Dual-Platform Interactive Showcase
    -------------------------------------------------------------------------- */
 function YouTubeLinkedInVisual() {
   const [activePlatform, setActivePlatform] = useState<"youtube" | "linkedin">(
@@ -181,7 +181,7 @@ function YouTubeLinkedInVisual() {
       <div
         className="sv-boost-tabs"
         role="group"
-        aria-label="Boosting platform preview"
+        aria-label="Campaign platform preview"
       >
         <button
           type="button"
@@ -189,7 +189,7 @@ function YouTubeLinkedInVisual() {
           aria-pressed={activePlatform === "youtube"}
           onClick={() => setActivePlatform("youtube")}
         >
-          YouTube Content &amp; Channel
+          YouTube Ads
         </button>
         <button
           type="button"
@@ -209,7 +209,7 @@ function YouTubeLinkedInVisual() {
         >
           <div className="sv-yt-screen">
             <span className="sv-yt-screen-wave" aria-hidden="true" />
-            <span className="sv-yt-chip">YouTube boosting</span>
+            <span className="sv-yt-chip">YouTube Ads</span>
             <span className="sv-yt-play-btn" aria-hidden="true">
               <Play size={16} fill="currentColor" />
             </span>
@@ -431,9 +431,9 @@ const SEO_QUERIES = [
     signals: ["Core Web Vitals", "Semantic DOM", "Clean Canonicals"],
   },
   {
-    query: "YouTube & LinkedIn boosting",
-    title: "YouTube Boosting & LinkedIn Boosting | Growfinity",
-    breadcrumb: "growfinity > services > youtube-linkedin-boosting",
+    query: "YouTube Ads & LinkedIn Boosting",
+    title: "YouTube Ads & LinkedIn Boosting | Growfinity",
+    breadcrumb: "growfinity > services > YouTube Ads & LinkedIn Boosting",
     snippet:
       "Authentic video visibility and professional audience reach for channels, profiles and business pages.",
     signals: ["Structured Data", "Clear Hierarchy", "Content Discovery"],

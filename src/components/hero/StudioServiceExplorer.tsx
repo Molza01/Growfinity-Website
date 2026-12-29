@@ -174,7 +174,7 @@ function AdsStudioStage() {
 }
 
 /* --------------------------------------------------------------------------
-   02. YouTube & LinkedIn Boosting - Layered Dual-Platform Switcher
+   02. YouTube Ads & LinkedIn Boosting - Layered Dual-Platform Switcher
    -------------------------------------------------------------------------- */
 function BoostingStudioStage() {
   const [platform, setPlatform] = useState<"youtube" | "linkedin">("youtube");
@@ -188,7 +188,7 @@ function BoostingStudioStage() {
           aria-pressed={platform === "youtube"}
           onClick={() => setPlatform("youtube")}
         >
-          YouTube boosting
+          YouTube Ads
         </button>
         <button
           type="button"
@@ -242,7 +242,7 @@ function BoostingStudioStage() {
             </span>
             <div>
               <strong>Your brand story, seen by the right viewers</strong>
-              <span>YouTube content &amp; channel promotion - Authentic reach</span>
+              <span>YouTube Ads</span>
             </div>
           </div>
         </div>

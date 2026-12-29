@@ -8,11 +8,11 @@ import styles from "./ContactSection.module.css";
 
 const topics = {
   "meta-ads": ["Meta Ads", "Who should see your ads?", "We sell handmade bags and want more orders from Instagram."],
-  "google-ads": ["Google Ads", "What do customers search for?", "We want calls from people searching for a kitchen designer in Pune."],
+  "google-ads": ["Google Ads", "What do customers search for?", "We want calls from people searching for a local kitchen designer."],
   "website-design-development": ["Website", "What should visitors be able to do?", "We want customers to check availability and book a studio online."],
   "branding-creative-design": ["Branding", "What should people remember?", "Our coffee needs packaging that stands out on a crowded shelf."],
   "seo-optimisation": ["SEO", "Where do you want to be found?", "We want our Baner showroom to appear in local furniture searches."],
-  "youtube-linkedin-boosting": ["YouTube & LinkedIn", "Who should discover your content?", "We want our product demos to reach more founders on LinkedIn."],
+  "youtube-linkedin-boosting": ["YouTube Ads & LinkedIn Boosting", "Who should discover your content?", "We want our product demos to reach more founders on LinkedIn."],
   "digital-marketing": ["Digital marketing", "What would growth look like for you?", "We want to turn more of our online enquiries into showroom visits."],
 };
 
@@ -26,7 +26,7 @@ export function ContactSection() {
   const sending = status === "sending";
   const selected = servicesList.find(item => item.title === service);
   const [, question, example] = selected ? topics[selected.id] :
-    ["", "What would you like to change?", "We’re opening a café in Pune and want locals to find us before launch."];
+    ["", "What would you like to change?", "We’re opening a café and want locals to find us before launch."];
 
   useEffect(() => {
     const select = (event: Event) => {

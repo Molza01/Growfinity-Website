@@ -36,7 +36,7 @@ function ServiceDisplay() {
         </svg>
         Google Ads
       </a>
-      <a className={styles.youtube} href="#service-youtube-linkedin-boosting" aria-label="YouTube boosting">
+      <a className={styles.youtube} href="#service-youtube-linkedin-boosting" aria-label="YouTube Ads">
         <svg viewBox="0 0 80 56" aria-hidden="true">
           <path fill="#ff0033" d="M78 9Q77 3 70 2Q40-1 10 2Q3 3 2 9Q-1 28 2 47Q3 53 10 54Q40 57 70 54Q77 53 78 47Q81 28 78 9"/>
           <path fill="white" d="M32 16 53 28 32 40Z"/>
@@ -63,7 +63,7 @@ export function CinematicHero() {
     <>
       <section id="home" className={styles.hero} aria-labelledby="hero-heading">
         <div className={styles.copy}>
-          <p className={styles.location}>Digital marketing &amp; web design agency in Pune</p>
+          <p className={styles.location}>Digital marketing &amp; web design agency</p>
           <h1 id="hero-heading">Build your brand. <span>Get found.</span></h1>
           <p className={styles.description}>
             We design your identity, build your website and bring customers to you through search and social ads.

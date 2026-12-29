@@ -49,7 +49,7 @@ export const briefs = [
     insight: "Eight more bookings on the same budget. Next, try an extra Saturday slot.",
   },
   {
-    goal: "Trade orders", buyer: "Café owner", place: "Kothrud", search: "restaurant chairs in bulk Pune",
+    goal: "Trade orders", buyer: "Café owner", place: "Kothrud", search: "restaurant chairs in bulk near me",
     question: "Can you deliver 40 chairs before we open?",
     action: "Show café owners bulk prices and delivery dates before they call.",
     gap: "Your page lists a price per chair. The other supplier shows when 40 chairs can arrive.",

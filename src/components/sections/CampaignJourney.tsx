@@ -9,13 +9,13 @@ import styles from "./CampaignJourney.module.css";
 
 const scenes = [
   ["services", "Our services", "Explore our services", ""],
-  ["service-youtube-linkedin-boosting", "YouTube Boosting", "Open with the fizz.", "We test different opening shots, promote the cut viewers keep watching and track visits to the shop."],
+  ["service-youtube-linkedin-boosting", "YouTube Ads", "Open with the fizz.", "We test different opening shots, promote the cut viewers keep watching and track visits to the shop."],
   ["linkedin", "LinkedIn Boosting", "Get on the menu.", "We put a wholesale offer in front of cafe owners and buyers, then track requests for samples."],
   ["service-website-design-development", "Website design & development", "From storefront to checkout.", "We build custom websites, business and enterprise applications, and e-commerce stores. For Zest, shoppers can check delivery before they pay."],
   ["service-seo-optimisation", "Search engine optimisation", "Where can I buy it?", "We build stockist pages around local searches, improve how Google reads them and track visits from unpaid results."],
   ["service-branding-creative-design", "Branding & creative design", "One look, from can to coaster.", "We pair blood orange red with cream lettering so customers recognise Zest on the shelf, at the counter and on the way home."],
   ["service-digital-marketing", "Digital marketing strategy", "One launch, two audiences.", "We plan the week around two goals for Zest. Online shoppers place orders. Cafe owners request samples. We measure each separately."],
-  ["about", "About Growfinity Digital Solutions", "Get found. Get chosen.", "We’re a digital agency in Pune. We design your brand, build your website and run ads that bring people to it. Then we track the calls, bookings and orders that matter to you."],
+  ["about", "About Growfinity Digital Solutions", "Get found. Get chosen.", "We’re a digital agency. We design your brand, build your website and run ads that bring people to it. Then we track the calls, bookings and orders that matter to you."],
   ...processStages.map((step,i) => [i ? "stage-"+step.number : "process", step.label, step.title, step.description]),
 ];
 
@@ -26,7 +26,7 @@ const serviceLinks = [
   ["Website design & development", "service-website-design-development", "Turn a first visit into an order."],
   ["Search engine optimisation", "service-seo-optimisation", "Help local buyers find a stockist."],
   ["Digital marketing strategy", "service-digital-marketing", "Plan the week around customer goals."],
-  ["YouTube Boosting", "service-youtube-linkedin-boosting", "Test the opening shot of a short video."],
+  ["YouTube Ads", "service-youtube-linkedin-boosting", "Test the opening shot of a short video."],
   ["LinkedIn Boosting", "linkedin", "Reach buyers for cafes and shops."],
   ["Google Ads", "google-campaign", "Match the offer to a search."],
   ["Meta Ads", "meta-campaign", "Compare Instagram and Facebook ads."],

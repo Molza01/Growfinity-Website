@@ -206,7 +206,7 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
               Meta Ads
             </h2>
             <p className={styles.kicker}>for Instagram and Facebook</p>
-            <p className={styles.description}>Who can actually buy? For Zest, our fictional soda brand, we start with the Pune neighbourhoods where it delivers.</p>
+            <p className={styles.description}>Who can actually buy? For Zest, our fictional soda brand, we start with the neighbourhoods where it delivers.</p>
           </div>
           <div className={styles.art} aria-hidden="true">
             <div ref={rotor} className={styles.rotor}>

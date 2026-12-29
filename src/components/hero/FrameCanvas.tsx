@@ -518,7 +518,7 @@ export function FrameCanvas({ enabled }: FrameCanvasProps) {
       <div className="hero-shade" ref={shadeRef} aria-hidden="true" />
 
       <div className="hero-copy" ref={copyRef}>
-        <p className="eyebrow" ref={labelRef}>Digital marketing agency in Pune</p>
+        <p className="eyebrow" ref={labelRef}>Digital marketing agency</p>
         <h1>
           <span className="headline-mask">
             <span ref={headlineLineOneRef}>From logo</span>

@@ -11,7 +11,7 @@ function Photo({ name, alt }: { name: string; alt: string }) {
 const shots = [
   ["opening", "Close-up of the cold can opening", "Hear the fizz."],
   ["zest", "Zest with two slices of blood orange", "Blood orange."],
-  ["cafe", "Zest on a cafe counter in Pune", "Find Zest in Pune."],
+  ["cafe", "Zest on a cafe counter", "Find Zest near you."],
 ];
 
 function YouTubePreview() {
@@ -66,7 +66,7 @@ function Shop() {
           ) : (
             <>
               <strong>Blood<br />Orange.</strong>
-              <p>Delivered chilled in Pune.</p>
+              <p>Delivered chilled.</p>
               <div role="group" aria-label="Sample product options">
                 <button type="button" aria-pressed={!pack} onClick={() => setPack(false)}>Single</button>
                 <button type="button" aria-pressed={pack} onClick={() => setPack(true)}>Six-pack</button>
@@ -93,9 +93,9 @@ function Stockists() {
         <button type="button" aria-pressed={local} onClick={() => setLocal(true)}>After SEO</button>
       </div>
       <div className={styles.snippet} aria-live="polite">
-        <small>{local ? "zest.example / stockists / pune" : "zest.example"}</small>
-        <strong>{local ? "Where to buy Zest in Pune" : "Zest | Home"}</strong>
-        <p>{local ? "Find your nearest cafe, check opening hours or order blood orange soda for delivery in Pune." : "Welcome to Zest. Explore our flavours and discover our story."}</p>
+        <small>{local ? "zest.example / stockists" : "zest.example"}</small>
+        <strong>{local ? "Where to buy Zest near you" : "Zest | Home"}</strong>
+        <p>{local ? "Find your nearest cafe, check opening hours or order blood orange soda for delivery." : "Welcome to Zest. Explore our flavours and discover our story."}</p>
       </div>
       <Photo name={local ? "cafe" : "zest"} alt={local ? "Zest at a local cafe" : "Zest soda"} />
     </div>
@@ -108,12 +108,12 @@ function LinkedInPost() {
     <div className={styles.post}>
       <div className={styles.platform}><b className={styles.inMark}>in</b>LinkedIn</div>
       <p><b>Zest</b> &middot; Promoted</p>
-      <p>Run a cafe in Pune? Try blood orange on your summer menu.</p>
-      <Photo name="cafe" alt="Two red Zest cans on a Pune cafe counter" />
+      <p>Run a cafe? Try blood orange on your summer menu.</p>
+      <Photo name="cafe" alt="Two red Zest cans on a cafe counter" />
       <button type="button" aria-expanded={trade} onClick={() => setTrade(!trade)}>
         {trade ? "Hide targeting" : "Who sees this post?"} <span>{trade ? "−" : "+"}</span>
       </button>
-      {trade && <p>Pune cafe owners, restaurant managers and beverage buyers.</p>}
+      {trade && <p>Cafe owners, restaurant managers and beverage buyers.</p>}
     </div>
   );
 }

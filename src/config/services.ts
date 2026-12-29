@@ -42,13 +42,13 @@ export const officialServices: StudioService[] = [
   {
     id: "youtube-linkedin-boosting",
     index: "02",
-    label: "YouTube & LinkedIn Boosting",
-    shortLabel: "YouTube & LinkedIn",
+    label: "YouTube Ads & LinkedIn Boosting",
+    shortLabel: "YouTube Ads & LinkedIn Boosting",
     heading: "Who would you like to reach?",
     summary:
       "We promote your YouTube videos to people interested in the topic and put your LinkedIn posts in front of the professionals you want to reach.",
     highlights: [
-      "YouTube content & channel promotion",
+      "YouTube video ads",
       "Video visibility & audience reach",
       "LinkedIn profile & business page visibility",
       "Professional audience targeting",
@@ -179,13 +179,13 @@ export const servicesList: ServiceItem[] = [
     id: "youtube-linkedin-boosting",
     number: "03",
     slug: "youtube-linkedin-boosting",
-    title: "YouTube & LinkedIn Boosting",
+    title: "YouTube Ads & LinkedIn Boosting",
     shortTitle: "Video Reach & Professional Visibility",
-    groupLabel: "YouTube & LinkedIn Boosting",
+    groupLabel: "YouTube Ads & LinkedIn Boosting",
     description:
       "We help your videos reach new viewers on YouTube and promote LinkedIn posts to people in the industries you work with.",
     focusAreas: [
-      "YouTube content & channel promotion",
+      "YouTube video ads",
       "LinkedIn profile & business page visibility",
       "Professional audience targeting",
     ],

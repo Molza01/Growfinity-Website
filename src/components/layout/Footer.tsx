@@ -27,7 +27,7 @@ export function Footer() {
           <p className="footer-tagline">{siteConfig.tagline}</p>
 
           <p className="footer-description">
-            A digital marketing, design and web development team based in Pune.
+            A digital marketing, design and web development team.
           </p>
         </div>
 

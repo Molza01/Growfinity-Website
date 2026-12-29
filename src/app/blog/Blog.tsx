@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site";
 import s from "./blog.module.css";
 
 export const blogTitle = "Digital Marketing & Web Development Blog | Growfinity";
-export const blogSummary = "Practical guides for Pune businesses on Google and Meta Ads, AI search, mobile websites and e-commerce, with examples from Growfinity Digital Solutions.";
+export const blogSummary = "Practical guides for businesses on Google and Meta Ads, AI search, mobile websites and e-commerce, with examples from Growfinity Digital Solutions.";
 
 export function blogMetadata(post?: Post) {
   const title = post ? post.title + " | Growfinity" : blogTitle;

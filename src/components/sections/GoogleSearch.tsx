@@ -20,8 +20,8 @@ const examples = [
     explanation: "They know what they want. Show the offer and open the shop with the six-pack selected.",
   },
   {
-    query: "soda supplier Pune",
-    title: "Stock Zest at Your Cafe in Pune",
+    query: "soda supplier near me",
+    title: "Stock Zest at Your Cafe",
     detail: "Request a tasting sample and wholesale pricing for your cafe.",
     explanation: "A wholesale buyer needs pricing and samples. Send them to a trade enquiry form.",
   },
