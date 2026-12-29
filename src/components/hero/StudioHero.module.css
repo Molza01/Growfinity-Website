@@ -1,3 +1,29 @@
+.showcase {
+  padding:clamp(40px,6vw,94px) 6vw;
+  background:linear-gradient(#ffb394,#ffd5b6);
+  color:#231c18;
+  text-align:center;
+}
+.showcase h2 {
+  font:600 clamp(32px,4.3vw,76px)/1.08 var(--font-editorial);
+  letter-spacing:-.05em;
+  text-wrap:balance;
+}
+.showcase p {
+  margin:1em auto 0;
+  max-width:58ch;
+  font-size:clamp(16px,1.4vw,22px);
+  line-height:1.5;
+  text-wrap:balance;
+}
+/* Leave room for the Meta tile as it travels to the next heading. */
+@media (width < 900px), (height < 640px), (orientation:portrait) {
+  .showcase {
+    padding-left:max(33vw, 50vw - 105px);
+    text-align:left;
+  }
+  .showcase p { margin-inline:0; text-wrap:pretty }
+}
 .hero {
   position:relative;
   isolation:isolate;

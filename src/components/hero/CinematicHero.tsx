@@ -80,6 +80,10 @@ export function CinematicHero() {
         <div className={styles.glow} aria-hidden="true" />
         <ServiceDisplay />
       </section>
+      <div className={styles.showcase}>
+        <h2>See our services in action.</h2>
+        <p>Follow the launch of <strong>Zest</strong>, a fictional soda brand we created to show how branding, web design and digital marketing work together.</p>
+      </div>
       <MetaCampaign connected={false} />
     </>
   );

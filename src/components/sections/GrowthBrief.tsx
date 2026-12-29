@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronsLeftRight, Coffee, House, Minus, Plus, Search, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, CalendarDays, Store, Coffee, House, Minus, Plus, Search } from "lucide-react";
 import { briefs } from "@/config/process";
 import { portfolioProjects } from "@/config/portfolio";
 import s from "./GrowthBrief.module.css";
@@ -37,30 +37,24 @@ function Research({ goal, onGoal }: Goal) {
   const brief = briefs[goal];
   return (
     <>
-      <div className={s.map}>
-        <svg viewBox="0 0 540 240" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <pattern id="streets" width="92" height="65" patternTransform="rotate(-22)" patternUnits="userSpaceOnUse">
-              <path d="M0 0H92V65H0Z M28 0V65 M0 38H92 M65 0V38" stroke="#fff8e3" strokeWidth="4" fill="none"/>
-            </pattern>
-          </defs>
-          <rect width="540" height="240" fill="url(#streets)"/>
-          <path d="M-10 132Q85 90 173 151T305 150T411 126T555 68" fill="none" stroke="#95c4c1" strokeWidth="23"/>
-          <path d="M-10 210L189 134L300 4L555 82 M174 -10L260 100L484 248" fill="none" stroke="#fffcf2" strokeWidth="12"/>
-          <path key={goal} className={s.route} d={goal ? "M394 177L260 100L275 80" : "M105 60L174 42L226 108L275 80"} />
-        </svg>
-        <span className={s.store}><Store size={18}/>Aundh</span>
-        {briefs.map(({buyer,place},i) => (
-          <button key={buyer} aria-pressed={goal === i} onClick={() => onGoal(i)} title={place}>
-            {i ? <Coffee size={18}/> : <House size={18}/>}{buyer}
+      <div className={s.buyers} role="group" aria-label="Choose a showroom customer">
+        {briefs.map(({ buyer }, i) => (
+          <button key={buyer} type="button" aria-pressed={goal === i} onClick={() => onGoal(i)}>
+            {i ? <Coffee size={19} aria-hidden /> : <House size={19} aria-hidden />}
+            {buyer}
           </button>
         ))}
       </div>
-      <div className={s.finding} aria-live="polite">
-        <div key={goal} className={s.enter}>
-          <span><Search size={17}/>{brief.search}</span>
-          <h3>“{brief.question}”</h3>
-          <p>{brief.action}</p>
+      <div className={s.research} aria-live="polite" aria-atomic="true">
+        <div className={s.showroom} data-trade={goal === 1}>
+          <div key={goal} className={s.enter}>
+            <span>{brief.buyer} in {brief.place}</span>
+            <h3>“{brief.question}”</h3>
+          </div>
+        </div>
+        <div className={s.finding} key={brief.search}>
+          <span><Search size={17} aria-hidden />{brief.search}</span>
+          <p><strong>Our plan</strong> {brief.action}</p>
         </div>
       </div>
     </>
@@ -68,25 +62,79 @@ function Research({ goal, onGoal }: Goal) {
 }
 
 function Compare({ brief }: { brief: Brief }) {
-  const [split, move] = useState(50);
+  const [competitor, setCompetitor] = useState(false);
+  const [exploring, setExploring] = useState(false);
+  const trade = brief === briefs[1];
+  const nextStep = competitor
+    ? trade ? "Choose a finish" : "Choose a Saturday slot"
+    : "Leave a message";
+  const outcome = trade
+    ? "The buyer has to wait for a reply to find out if 40 chairs can arrive in time."
+    : "The buyer still needs to ask if the chair is on display this Saturday.";
+
   return (
     <>
-      <div className={s.compare}>
-        <div className={s.site} data-trade={brief === briefs[1]}>
-          <div><small>{brief.offer}</small><strong>{brief.headline}</strong><span>{brief.button} ↗</span></div>
-        </div>
-        <div className={s.old} data-trade={brief === briefs[1]} style={{clipPath: "inset(0 " + (100-split) + "% 0 0)"}}>
-          <strong>Our furniture</strong><span>Contact us</span>
-        </div>
-        <div className={s.handle} style={{left:split+"%"}}><ChevronsLeftRight /></div>
-        <input type="range" min="0" max="100" aria-label="Compare the showroom and competitor websites"
-          aria-valuetext={split+"% showroom, "+(100-split)+"% competitor"} value={split} onChange={e => move(+e.target.value)} />
+      <div className={s.buyers} role="group" aria-label="Compare showroom websites">
+        {[false, true].map(other => (
+          <button type="button" key={String(other)} aria-pressed={competitor === other}
+            onClick={() => {
+              setCompetitor(other);
+              setExploring(false);
+            }}>
+            {other ? <Store size={18} aria-hidden /> : <House size={18} aria-hidden />}
+            {other ? "Competitor" : "Your site"}
+          </button>
+        ))}
       </div>
-      <div className={s.ends}>
-        <button onClick={() => move(100)}>← Your site</button>
-        <button onClick={() => move(0)}>Competitor →</button>
+      <div className={s.research}>
+        <div className={s.browserBar} aria-hidden="true">
+          <i />{competitor ? "studio" : "showroom"}.example/{trade ? "dining-chairs" : "armchairs"}
+        </div>
+        <div className={s.preview} data-trade={trade} data-competitor={competitor}>
+          <div className={s.enter} key={String(competitor)}>
+            <small>{competitor ? brief.offer : trade ? "From ₹3,500 per chair" : "Living room collection"}</small>
+            <h3>{competitor ? brief.headline : trade ? "Dining chairs" : "Lounge chairs"}</h3>
+          </div>
+          <button type="button" aria-expanded={exploring} onClick={() => setExploring(!exploring)}>
+            {exploring ? <><ArrowLeft size={16} aria-hidden />Back</>
+              : <>{competitor ? brief.button : "Contact us"}<ArrowRight size={16} aria-hidden /></>}
+          </button>
+        </div>
+        <div className={s.analysis} aria-live="polite" aria-atomic="true">
+          <div className={s.enter} key={String(competitor) + exploring}>
+            {exploring ? <>
+              <strong>{competitor ? <Check size={18} /> : <Clock3 size={18} />}{nextStep}</strong>
+              {competitor ? <SampleChoice trade={trade} /> : <p>{outcome}</p>}
+            </> : <>
+              <strong><CalendarDays size={18} />{brief.question}</strong>
+              <p>{competitor ? brief.gap : trade
+                ? "A price per chair tells us the cost, but can the shop meet the opening date?"
+                : "The chair is easy to find. There is no way to check Saturday availability."}</p>
+            </>}
+          </div>
+        </div>
       </div>
-      <p>{brief.gap}</p>
+    </>
+  );
+}
+
+function SampleChoice({ trade }: { trade: boolean }) {
+  const [selected, select] = useState("");
+  const choices = trade ? ["Oak", "Walnut", "Teak"] : ["10 am", "1 pm", "4 pm"];
+  return (
+    <>
+      <div className={s.options} role="group" aria-label={trade ? "Sample finishes" : "Sample times"}>
+        {choices.map(choice => (
+          <button key={choice} type="button" aria-pressed={selected === choice} onClick={() => select(choice)}>
+            {selected === choice && <Check size={15} aria-hidden />}{choice}
+          </button>
+        ))}
+      </div>
+      <p>{selected
+        ? trade ? `Sample quote: 40 chairs in ${selected.toLowerCase()}, delivered in 10 days.`
+                : `Sample visit: Saturday at ${selected} in Aundh. The chair is on display.`
+        : trade ? "See how the buyer can check the delivery window before calling."
+                : "The buyer can pick a time without waiting for a call back."}</p>
     </>
   );
 }
@@ -174,7 +222,7 @@ export function GrowthBrief({ slug, goal, onGoal }: Goal & { slug: string }) {
           </select>}
         </div>
         {slug === "process" && <Research goal={goal} onGoal={onGoal}/>}
-        {slug === "stage-02" && <Compare brief={brief}/>}
+        {slug === "stage-02" && <Compare key={goal} brief={brief}/>}
         {slug === "stage-03" && <Week key={goal} brief={brief}/>}
         {slug === "stage-04" && <Report brief={brief}/>}
       </>}

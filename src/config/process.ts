@@ -4,14 +4,14 @@ export const processStages = [
     label: "Business research",
     title: "Who’s ready to buy?",
     description: "We ask your sales team what customers call about. Then we check what those same buyers search for online. That tells us who to reach and what to show them.",
-    collaborationNote: "Pick a buyer on the map to follow their story.",
+    collaborationNote: "Switch buyers to see how the plan changes.",
   },
   {
     number: "02",
     label: "Competitor analysis",
     title: "Why did they choose the other shop?",
     description: "We try to buy from you and a competitor. When their site answers a question yours leaves open, we know what to fix first.",
-    collaborationNote: "Drag the divider to compare the two sites.",
+    collaborationNote: "Switch sites and try each button as a buyer.",
   },
   {
     number: "03",
