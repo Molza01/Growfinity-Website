@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
+import { ServiceTools } from "./ServiceTools";
 import styles from "./GoogleSearch.module.css";
 
 const examples = [
@@ -73,6 +74,7 @@ export function GoogleSearch() {
         <a data-search-disclosure className={styles.cta} href="#contact" onClick={() =>
           window.dispatchEvent(new CustomEvent("growfinity:select-service", { detail: { service: "Google Ads" } }))
         }>Plan your Google Ads <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <div data-search-disclosure className={styles.tools}><ServiceTools service="google" /></div>
       </div>
     </section>
   );

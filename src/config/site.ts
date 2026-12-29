@@ -22,6 +22,7 @@ export const siteConfig = {
     { label: "About", href: "#about" },
     { label: "Services", href: "#services" },
     { label: "Our Work", href: "#work" },
+    { label: "Blog", href: "/blog" },
     { label: "Contact", href: "#contact" },
   ],
   footerNavigation: [
@@ -30,6 +31,7 @@ export const siteConfig = {
     { label: "Services", href: "#services" },
     { label: "Selected Work", href: "#work" },
     { label: "How We Work", href: "#process" },
+    { label: "Blog", href: "/blog" },
     { label: "Contact", href: "#contact" },
   ],
   contact: {

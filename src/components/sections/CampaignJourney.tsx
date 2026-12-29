@@ -4,13 +4,14 @@ import { GrowthBrief } from "./GrowthBrief";
 import { CampaignVisual } from "./CampaignVisual";
 import { processStages } from "@/config/process";
 import { servicesList } from "@/config/services";
+import { ServiceTools } from "./ServiceTools";
 import styles from "./CampaignJourney.module.css";
 
 const scenes = [
   ["services", "Our services", "Explore our services", ""],
   ["service-youtube-linkedin-boosting", "YouTube Boosting", "Open with the fizz.", "We test different opening shots, promote the cut viewers keep watching and track visits to the shop."],
   ["linkedin", "LinkedIn Boosting", "Get on the menu.", "We put a wholesale offer in front of cafe owners and buyers, then track requests for samples."],
-  ["service-website-design-development", "Website design & development", "From a sip to a six-pack.", "We design and build a mobile-friendly shop where customers can choose a pack and check delivery before paying."],
+  ["service-website-design-development", "Website design & development", "From storefront to checkout.", "We build custom websites, business and enterprise applications, and e-commerce stores. For Zest, shoppers can check delivery before they pay."],
   ["service-seo-optimisation", "Search engine optimisation", "Where can I buy it?", "We build stockist pages around local searches, improve how Google reads them and track visits from unpaid results."],
   ["service-branding-creative-design", "Branding & creative design", "One look, from can to coaster.", "We pair blood orange red with cream lettering so customers recognise Zest on the shelf, at the counter and on the way home."],
   ["service-digital-marketing", "Digital marketing strategy", "One launch, two audiences.", "We plan the week around two goals for Zest. Online shoppers place orders. Cafe owners request samples. We measure each separately."],
@@ -92,6 +93,7 @@ export function CampaignJourney() {
               <p className={styles.body}>{copy}</p>
             </>
           )}
+          {service && <ServiceTools service={id} />}
           {step && <p className={styles.note}>{step.collaborationNote}</p>}
           {service && <a className={styles.link} href="#contact" onClick={()=>window.dispatchEvent(new CustomEvent("growfinity:select-service",{detail:{service:service.title}}))}>Talk to us <ArrowUpRight size={17}/></a>}
           {id==="about" && <a className={styles.link} href="#process">How we work &darr;</a>}
@@ -158,6 +160,7 @@ export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
     panels.forEach((panel,index)=>{
       const d=index-p;
       const alpha=index >= 7 ? 1-smooth((Math.abs(d)-.34)/.26) : 1-smooth((Math.abs(d)-.25)/.4);
+      if (!alpha && panel.style.visibility === "hidden" && panel.inert) return;
       panel.style.visibility=alpha?"visible":"hidden";
       panel.style.opacity=String(alpha);
       panel.inert=Math.round(p)!==index;

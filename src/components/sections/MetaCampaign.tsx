@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { GoogleSearch } from "./GoogleSearch";
 import { ChapterAnchors, CampaignJourney, chapterStart, createJourney, journeyLength, placementTurn, searchStart } from "./CampaignJourney";
+import { ServiceTools } from "./ServiceTools";
 import styles from "./MetaCampaign.module.css";
 
 const placements = [
@@ -236,6 +237,7 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
               </a>
               <a href="#services">All services <ArrowDown size={15} aria-hidden="true" /></a>
             </div>
+            <ServiceTools service="meta" />
           </div>
         </div>
         <GoogleSearch />

@@ -128,3 +128,10 @@
   .panel[data-example] .anchor { position:absolute; top:48px }
   .panel[data-example] .link { margin-top:12px }
 }
+
+.panel[data-example] .copy { min-width:0 }
+@media (min-width:900px) and (min-height:640px) and (orientation:landscape) {
+  .panel[data-example]:not([data-brief]) .link { margin-top:1svh }
+  .panel[data-slug="service-website-design-development"] h2 { font-size:min(3.65vw,5.75svh,68px) }
+  .panel[data-example]:not([data-brief]) .body { font-size:clamp(16px,min(1.4vw,2.42svh),22px); line-height:1.43 }
+}

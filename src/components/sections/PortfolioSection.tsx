@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { ArrowDown } from "lucide-react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { portfolioProjects } from "@/config/portfolio";
 import { PortfolioShowcase } from "./PortfolioShowcase";
 import styles from "./Portfolio.module.css";
@@ -12,29 +11,44 @@ export function PortfolioSection() {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const motion = gsap.matchMedia();
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      const section = root.current!;
-      const heading = section.querySelector("h2");
-      gsap.from(section.querySelectorAll("h2 span"), {
-        yPercent: 32, opacity: 0, stagger: 0.15,
-        scrollTrigger: { trigger: heading, start: "top 95%", end: "center 66%", scrub: true },
-      });
-      section.querySelectorAll("article").forEach((article) => {
-        const reveal = gsap.timeline({
-          scrollTrigger: { trigger: article, start: "top 98%", end: "top 36%", scrub: true },
-          defaults: { ease: "power2.out" },
+    const section = root.current;
+    if (!section) return;
+    let disposed = false;
+    let motion: ReturnType<typeof gsap.matchMedia> | undefined;
+    // Keep the work section readable without loading its animation plugin at startup.
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      if (disposed) return;
+      gsap.registerPlugin(ScrollTrigger);
+      motion = gsap.matchMedia();
+      motion.add("(prefers-reduced-motion: no-preference)", () => {
+        const heading = section.querySelector("h2");
+        gsap.from(section.querySelectorAll("h2 span"), {
+          yPercent: 32, opacity: 0, stagger: 0.15,
+          scrollTrigger: { trigger: heading, start: "top 95%", end: "center 66%", scrub: true },
         });
-        reveal.from(article, { clipPath: "inset(0 4% 0 round 40px)" }, 0)
-          .from(article.querySelectorAll("h3"), { y: 40, opacity: 0 }, 0.06);
-        gsap.from(article.querySelectorAll("figure"), {
-          y: 60, scale: 0.91, rotationX: 12, transformPerspective: 1000,
-          scrollTrigger: { trigger: article.querySelector("figure"), start: "top bottom", end: "center 60%", scrub: true },
+        section.querySelectorAll("article").forEach((article) => {
+          const reveal = gsap.timeline({
+            scrollTrigger: { trigger: article, start: "top 98%", end: "top 36%", scrub: true },
+            defaults: { ease: "power2.out" },
+          });
+          reveal.from(article, { clipPath: "inset(0 4% 0 round 40px)" }, 0)
+            .from(article.querySelectorAll("h3"), { y: 40, opacity: 0 }, 0.06);
+          gsap.from(article.querySelectorAll("figure"), {
+            y: 60, scale: 0.91, rotationX: 12, transformPerspective: 1000,
+            scrollTrigger: { trigger: article.querySelector("figure"), start: "top bottom", end: "center 60%", scrub: true },
+          });
         });
       });
-    });
-    return () => motion.revert();
+    }, { rootMargin: "1200px 0px" });
+    observer.observe(section);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      motion?.revert();
+    };
   }, []);
 
   return (

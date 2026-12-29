@@ -56,3 +56,12 @@
   .note { min-height: auto; }
 }
 .scene > :global(#service-google-ads) {position:absolute; top:0;scroll-margin-top:0}
+
+.inner { min-width:0 }
+.tools { max-width:610px; margin:auto }
+@media (min-width:900px) and (min-height:640px) and (max-height:760px) and (orientation:landscape) {
+  .scene { padding-block:82px 10px }
+  .queries,.note { margin-block:8px }
+  .sheet { padding-block:14px }
+  .note { min-height:0 }
+}

@@ -24,7 +24,7 @@ The current environment could not connect to ImageKit or the npm registry (`EACC
 
 ## SEO and launch
 
-Leave `APPROVED_SITE_URL` unset until launch. Set it to the approved HTTPS origin in the production build environment only. This enables homepage indexing, the canonical URL and sitemap. Vercel previews and local development stay excluded. The privacy policy remains noindex.
+Leave `APPROVED_SITE_URL` unset until launch. Set it to the approved HTTPS origin in the production build environment only. This enables indexing, canonical URLs, social metadata and the sitemap for the homepage, blog and six guides. Vercel previews and local development stay excluded. The privacy policy remains noindex.
 
 ## Website enquiries
 
@@ -39,3 +39,7 @@ The form posts to /api/enquiries. After MongoDB acknowledges the brief, Next.js 
 - The team inbox comes from siteConfig.contact.email. Team replies go to the customer. Customer replies go to Growfinity. Each message has a separate idempotency key.
 - Test with a controlled address on staging. Check both inboxes and confirm one document in growfinity.enquiries with emailIds.team and emailIds.customer. These IDs indicate provider acceptance. Check Resend for delivery or bounces.
 - If a send times out or receives a transient error, the server retries once. Missing IDs mean acceptance is unconfirmed. Check the provider logs before following up manually. There is no scheduled replay of failed emails.
+
+## Blog
+
+The blog lives at /blog. Edit src/content/posts.ts to revise articles and their sources. The first three items populate the editorial Trending topics section. It is curated, not a live traffic ranking. Rebuild after edits and check the production sitemap and canonical URLs before submitting sitemap.xml in Search Console.

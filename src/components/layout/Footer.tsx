@@ -36,7 +36,7 @@ export function Footer() {
           <ul>
             {siteConfig.footerNavigation.map((item) => (
               <li key={item.label}>
-                <Link href={`/${item.href}`} className="footer-hover-link">
+                <Link href={item.href.startsWith("/") ? item.href : "/" + item.href} className="footer-hover-link">
                   {item.label}
                 </Link>
               </li>

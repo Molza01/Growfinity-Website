@@ -65,7 +65,7 @@ export const officialServices: StudioService[] = [
     shortLabel: "Web Design & Dev",
     heading: "Make it easy to get in touch.",
     summary:
-      "We design and build websites around the questions customers ask before they call, book a visit or place an order.",
+      "We design and develop custom websites, enterprise applications, business apps and e-commerce stores for online orders, bookings and day-to-day operations.",
     highlights: [
       "Custom website design",
       "Responsive development",

@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/config/site";
 import { publicOrigin } from "@/config/launch";
 import "./globals.css";
+import { SiteCursor } from "@/components/motion/SiteCursor";
 
 export const metadata: Metadata = {
+  metadataBase: publicOrigin ? new URL(publicOrigin) : undefined,
   title: siteConfig.title,
   description: siteConfig.description,
   applicationName: siteConfig.name,
@@ -16,11 +18,14 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
     type: "website",
+    url: publicOrigin,
+    images: publicOrigin ? [publicOrigin + "/images/campaign/studio-desk.webp"] : undefined,
     locale: "en_IN",
     siteName: siteConfig.name,
   },
   twitter: {
     card: "summary_large_image",
+    images: publicOrigin ? [publicOrigin + "/images/campaign/studio-desk.webp"] : undefined,
     title: siteConfig.title,
     description: siteConfig.description,
   },
@@ -50,7 +55,10 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteCursor />
+      </body>
     </html>
   );
 }

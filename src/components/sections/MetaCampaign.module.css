@@ -249,3 +249,9 @@
 @media (width < 900px), (height < 640px), (orientation:portrait) {
   .intro h2 { justify-content:center; font-size:clamp(40px,13vw,80px) }
 }
+
+.controls,.layout { min-width:0 }
+@media (max-height:760px) and (min-width:900px) and (orientation:landscape) {
+  .caption { margin:8px 0 10px }
+  .choices { margin-top:10px }
+}

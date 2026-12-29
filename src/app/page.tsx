@@ -1,3 +1,4 @@
+import { BlogPreview } from "./blog/Blog";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CinematicHero } from "@/components/hero/CinematicHero";
@@ -24,6 +25,7 @@ export default function HomePage() {
     email: siteConfig.contact.email,
     telephone: siteConfig.contact.phoneDisplay,
     knowsAbout: [
+      "Custom website development", "Business applications", "Enterprise applications", "E-commerce development",
       "Meta Ads Management",
       "Google Ads Management",
       "YouTube Boosting Services",
@@ -79,13 +81,14 @@ export default function HomePage() {
       <main>
         <CinematicHero />
         <PortfolioSection />
+        <BlogPreview />
         <ContactSection />
       </main>
       <Footer />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationSchema),
+          __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c"),
         }}
       />
     </>
