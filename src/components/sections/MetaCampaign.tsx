@@ -1,5 +1,6 @@
 "use client";
 
+import { MetaMark } from "../hero/MetaMark";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -199,7 +200,10 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
       <div data-monitor-screen className={styles.stage} data-placement={active}>
         <div data-monitor-layout className={styles.layout}>
           <div className={styles.intro}>
-            <h2 id="campaign-heading">Meta Ads</h2>
+            <h2 id="campaign-heading">
+              <span className={styles.badge} data-meta-badge aria-hidden="true"><MetaMark /></span>
+              Meta Ads
+            </h2>
             <p className={styles.kicker}>for Instagram and Facebook</p>
             <p className={styles.description}>Who can actually buy? For Zest, our fictional soda brand, we start with the Pune neighbourhoods where it delivers.</p>
           </div>

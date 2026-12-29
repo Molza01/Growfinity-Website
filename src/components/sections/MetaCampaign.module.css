@@ -229,3 +229,23 @@
   .description { font-size:18px }
   .choices button { font-size:16px }
 }
+
+.intro h2 {
+  display:flex;
+  align-items:center;
+  gap:.18em;
+}
+.badge {
+  display:grid;
+  place-items:center;
+  width:.84em;
+  aspect-ratio:1;
+  flex:none;
+  border-radius:26%;
+  background:linear-gradient(140deg,#fff,#f8eee8e6);
+  box-shadow:inset 0 2px 4px white,0 4px 0 #d3beb7,0 10px 22px #150a0766;
+}
+.badge svg { width:76% }
+@media (width < 900px), (height < 640px), (orientation:portrait) {
+  .intro h2 { justify-content:center; font-size:clamp(40px,13vw,80px) }
+}
