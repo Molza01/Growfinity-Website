@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { notify } from "./notifications";
-import { saveEnquiry } from "./storage";
+import { enquiryStorageFailure, saveEnquiry } from "./storage";
 import { createHash } from "node:crypto";
 import { servicesList } from "@/config/services";
 
@@ -51,8 +51,8 @@ export async function POST(request: Request) {
     if (!saved) throw new Error("Unconfirmed write");
     after(() => notify(saved));
     return Response.json({ saved: true });
-  } catch {
-    console.error("Unable to confirm enquiry storage. Check MongoDB connectivity and configuration.");
+  } catch (error) {
+    console.error("Unable to confirm enquiry storage:", enquiryStorageFailure(error));
     return Response.json({ saved: false }, { status: 503 });
   }
 }

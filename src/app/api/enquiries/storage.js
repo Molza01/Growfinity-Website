@@ -1,15 +1,38 @@
 let connection;
 
+class EnquiryStorageError extends Error {
+  constructor(reason) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
+function classifyFailure(error, fallback) {
+  // The exception text and topology can contain the connection string or hosts.
+  const code = error?.code;
+  if (code === 18 || code === 8000) return "database-authentication";
+  if (code === 13) return "database-permission";
+  if (code === "MODULE_NOT_FOUND" || code === "ERR_MODULE_NOT_FOUND") return "mongodb-driver-unavailable";
+  if (error?.name === "MongoParseError" || error?.name === "MongoInvalidArgumentError") return "invalid-database-configuration";
+  if (["MongoServerSelectionError", "MongoNetworkError", "MongoNetworkTimeoutError"].includes(error?.name)) return "database-network-or-tls";
+  return fallback;
+}
+
+export function enquiryStorageFailure(error) {
+  return error instanceof EnquiryStorageError ? error.reason : "database-write-unconfirmed";
+}
+
 async function connect() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("Missing database configuration");
+  const uri = process.env.MONGODB_URI?.trim();
+  if (!uri) throw new EnquiryStorageError("missing-mongodb-uri");
+  let client;
   try {
-    // Load the Node driver only when handling a valid brief.
-    const { MongoClient } = require("mongodb");
-    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000, maxPoolSize: 5 });
+    const { MongoClient } = await import("mongodb");
+    client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000, maxPoolSize: 5 });
     return await client.connect();
-  } catch {
-    throw new Error("Cannot connect to the enquiry database");
+  } catch (error) {
+    await client?.close().catch(() => {});
+    throw new EnquiryStorageError(classifyFailure(error, "database-connect-failed"));
   }
 }
 
@@ -24,12 +47,16 @@ async function enquiries() {
 
 export async function saveEnquiry(_id, enquiry) {
   const collection = await enquiries();
-  return collection.findOneAndUpdate(
-    { _id },
-    { $setOnInsert: { ...enquiry, createdAt: new Date(), emailIds: {} } },
-    { upsert: true, returnDocument: "after", includeResultMetadata: false,
-      timeoutMS: 8000, writeConcern: { w: "majority" } }
-  );
+  try {
+    return await collection.findOneAndUpdate(
+      { _id },
+      { $setOnInsert: { ...enquiry, createdAt: new Date(), emailIds: {} } },
+      { upsert: true, returnDocument: "after", includeResultMetadata: false,
+        timeoutMS: 8000, writeConcern: { w: "majority" } }
+    );
+  } catch (error) {
+    throw new EnquiryStorageError(classifyFailure(error, "database-write-failed"));
+  }
 }
 
 export async function recordAcceptance(_id, recipient, id) {
