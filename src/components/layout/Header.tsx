@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import s from "./Header.module.css";
@@ -9,60 +10,34 @@ import { siteConfig } from "@/config/site";
 
 export function Header() {
   const path = usePathname();
-  const home = path === "/";
-  const blog = path === "/blog" || path.startsWith("/blog/");
-  const destination = (hash: string) => home || hash.startsWith("/") ? hash : "/" + hash;
+  const activeHref = siteConfig.navigation.find(({ href }) =>
+    path === href || (href !== "/" && path.startsWith(href + "/"))
+  )?.href;
   const [preview, setPreview] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState(home ? "#home" : blog ? "/blog" : "");
   const [scrolled, setScrolled] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
   const lastFocusRef = useRef<HTMLElement | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const returnToPageStart = (href: string) => {
+    if (href === path) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  };
 
   useEffect(() => {
-    let scheduled = false;
-    const syncScrollState = () => {
-      scheduled = false;
-      setScrolled(window.scrollY > 24);
-      const anchor = Math.max(110, Math.min(window.innerHeight * 0.32, 300));
-      let current = home ? "#home" : blog ? "/blog" : "";
-      let nearest = -Infinity;
-      for (const item of [...siteConfig.navigation.slice(1), {href: "#meta-campaign"}, {href:"#blog-preview"}]) {
-        if (!home || !item.href.startsWith("#")) continue;
-        const section = document.getElementById(item.href.slice(1));
-        const top = section?.getBoundingClientRect().top;
-        if (top !== undefined && top <= anchor && top > nearest) {
-          nearest = top;
-          current = item.href === "#meta-campaign" ? "#services" : item.href === "#blog-preview" ? "/blog" : item.href;
-        }
-      }
-      setActiveHref(current);
-    };
-    const requestSync = () => {
-      if (scheduled) return;
-      scheduled = true;
-      window.requestAnimationFrame(syncScrollState);
-    };
+    const syncScrollState = () => setScrolled(window.scrollY > 24);
     syncScrollState();
-    window.addEventListener("scroll", requestSync, { passive: true });
-    window.addEventListener("resize", requestSync);
-    window.addEventListener("hashchange", requestSync);
-    return () => {
-      window.removeEventListener("scroll", requestSync);
-      window.removeEventListener("resize", requestSync);
-      window.removeEventListener("hashchange", requestSync);
-    };
-  }, [home, blog]);
+    window.addEventListener("scroll", syncScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", syncScrollState);
+  }, []);
 
   const highlighted = preview ?? activeHref;
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const position = () => {
-      const item = Array.from(nav.querySelectorAll("a")).find(link => (link.hash || link.pathname) === highlighted);
+      const item = Array.from(nav.querySelectorAll("a")).find(link => link.pathname === highlighted);
       if (!item || !item.offsetWidth) {
         nav.removeAttribute("data-highlight");
         return;
@@ -114,23 +89,23 @@ export function Header() {
     <header ref={headerRef} className={`site-header ${s.header}`} data-scrolled={scrolled} data-open={open}>
       <div className={s.shade} aria-hidden="true" onClick={() => setOpen(false)} />
       <div className={s.bar}>
-        <a className={s.brand} href={destination("#home")} aria-label="Growfinity Digital Solutions home" onClick={() => setOpen(false)}>
-          <Image src="/images/brand/growfinity-logo-trimmed.png" alt="Growfinity Digital Solutions" width={710} height={165} priority />
-        </a>
+        <Link className={s.brand} href="/" aria-label="Growfinity Digital Solutions home" onClick={() => setOpen(false)} onNavigate={() => returnToPageStart("/")}>
+          <Image src="/images/brand/growfinity-logo-trimmed.png" alt="Growfinity Digital Solutions" width={710} height={165} sizes="161px" preload />
+        </Link>
         <nav className={s.links} ref={navRef} aria-label="Main navigation"
           onPointerLeave={() => setPreview(null)} onBlur={() => setPreview(null)}>
           {siteConfig.navigation.map(({ label, href }) => (
-            <a key={href} href={destination(href)} aria-current={activeHref === href ? "location" : undefined}
+            <Link key={href} href={href} prefetch={false} aria-current={activeHref === href ? "page" : undefined} onNavigate={() => returnToPageStart(href)}
               onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(href); }}
               onFocus={() => setPreview(href)} onClick={() => setPreview(null)}>
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
-        <a className={s.talk} href={destination("#contact")} onClick={() => setOpen(false)}>
+        <Link className={s.talk} href="/contact" onClick={() => setOpen(false)} onNavigate={() => returnToPageStart("/contact")}>
           Let&apos;s Talk
           <span aria-hidden="true"><ArrowUpRight size={18} /><ArrowUpRight size={18} /></span>
-        </a>
+        </Link>
         <button ref={menuToggleRef} className={s.toggle} type="button"
           aria-label={open ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(value => !value)}>
@@ -139,10 +114,10 @@ export function Header() {
       </div>
       <nav id="mobile-navigation" className={s.menu} aria-label="Mobile navigation" inert={!open}>
         {siteConfig.navigation.map(({ label, href }, index) => (
-          <a key={href} ref={index === 0 ? firstMobileLinkRef : undefined} href={destination(href)}
-            aria-current={activeHref === href ? "location" : undefined} onClick={() => setOpen(false)}>
+          <Link key={href} ref={index === 0 ? firstMobileLinkRef : undefined} href={href} prefetch={false}
+            aria-current={activeHref === href ? "page" : undefined} onClick={() => setOpen(false)} onNavigate={() => returnToPageStart(href)}>
             {label}<ArrowUpRight size={22} aria-hidden />
-          </a>
+          </Link>
         ))}
       </nav>
     </header>

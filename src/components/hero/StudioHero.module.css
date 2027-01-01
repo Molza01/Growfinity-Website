@@ -5,8 +5,8 @@
   text-align:center;
 }
 .showcase h2 {
-  font:600 clamp(32px,4.3vw,76px)/1.08 var(--font-editorial);
-  letter-spacing:-.05em;
+  font:600 clamp(32px,4.3vw,76px)/.99 var(--font-editorial);
+  letter-spacing:-.055em;
   text-wrap:balance;
 }
 .showcase p {
@@ -58,6 +58,12 @@
   line-height:1.5;
   color:#49352a;
   text-wrap:balance;
+}
+.servicesHero .location { font-size:clamp(12px,1.1vw,16px); font-weight:800; letter-spacing:.08em; text-transform:uppercase }
+.servicesHero .copy h1 { font-size:clamp(30px,min(5.4vw,10svh),104px) }
+.servicesHero .description { width:91%; max-width:66ch }
+@media (max-width:760px) and (min-height:541px), (orientation:portrait) {
+  .servicesHero .copy h1 { font-size:clamp(24px,min(8.65vw,8.6svh),76px) }
 }
 .actions,.contact { display:flex; align-items:center; justify-content:center }
 .actions { margin-top:clamp(18px,3svh,36px); gap:clamp(20px,2.25vw,40px) }

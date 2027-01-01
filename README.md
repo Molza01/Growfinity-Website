@@ -1,6 +1,6 @@
 # Growfinity Digital Solutions
 
-Phase 1 homepage foundation built with Next.js App Router, React, TypeScript, Tailwind CSS, GSAP ScrollTrigger and HTML Canvas.
+Growfinity’s multi-page marketing site, built with Next.js App Router, React, TypeScript, Tailwind CSS and GSAP.
 
 ## Requirements
 
@@ -16,15 +16,13 @@ npm run dev
 
 Open http://localhost:3000. For a production build, run `npm run build`, then `npm run start`.
 
-## Cinematic frames
-
-The hero requests frames from the ImageKit base URL in `src/lib/frame-config.ts`. It loads the opening still first, then prioritises nearby frames with a three-request queue and bounded 16-frame desktop / 8-frame small-screen LRU cache. The supplied `frames/` backup and `resources/` source materials remain in the workspace and are excluded from source control and Vercel uploads. A single opening WebP is shipped for the initial paint and static fallback.
-
-The current environment could not connect to ImageKit or the npm registry (`EACCES`), so dependencies could not be installed and the CDN/browser/build checks remain pending. Local supplied frames were checked for count, exact sequence, WebP dimensions, and the opening, midpoint, and ending visual progression. Run `npm install` in a network-enabled environment before using the commands above.
-
 ## SEO and launch
 
-Leave `APPROVED_SITE_URL` unset until launch. Set it to the approved HTTPS origin in the production build environment only. This enables indexing, canonical URLs, social metadata and the sitemap for the homepage, blog and six guides. Vercel previews and local development stay excluded. The privacy policy remains noindex.
+Set `APPROVED_SITE_URL` to the verified public HTTPS origin in the production build and runtime environment. Use the same origin in your hosting redirects. Local development, Vercel previews, and builds with this variable unset stay out of search. The Privacy Policy stays `noindex`.
+
+After deploying, check that `/robots.txt` allows the public pages and points to `/sitemap.xml`. Check a homepage, service page and article for self-referencing canonical URLs. Verify the domain in Google Search Console, submit the sitemap, and use URL Inspection on key pages. Run mobile PageSpeed Insights against the live origin after deployment to measure hosting and device performance.
+
+The service directory (`/services`) links to individual service pages and still contains the interactive examples. Edit the service page copy in `src/config/service-pages.ts`. The site serves the existing Mulish and Poppins fonts locally and uses Next.js for responsive image delivery. Keep the two SIL Open Font License notices with the font files in `public/fonts`.
 
 ## Website enquiries
 

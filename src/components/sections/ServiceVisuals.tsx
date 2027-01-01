@@ -1,16 +1,59 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
   Globe,
   MessageCircle,
   Monitor,
-  Play,
   Search,
   Smartphone,
 } from "lucide-react";
 import type { ServiceId } from "@/config/services";
+import { visualAssets, type VisualAsset } from "@/data/visual-assets";
+
+/* --------------------------------------------------------------------------
+   Authentic Platform Brand Marks (YouTube & LinkedIn)
+   -------------------------------------------------------------------------- */
+function YouTubeLogo({ size = 18 }: { size?: number }) {
+  const height = Math.round((size * 20) / 28);
+  return (
+    <svg
+      width={size}
+      height={height}
+      viewBox="0 0 28 20"
+      fill="none"
+      aria-hidden="true"
+      className="sv-brand-mark"
+    >
+      <path
+        d="M27.42 3.12A3.51 3.51 0 0 0 24.95.63C22.77.04 14 .04 14 .04S5.23.04 3.05.63A3.51 3.51 0 0 0 .58 3.12C0 5.31 0 10 0 10s0 4.69.58 6.88a3.51 3.51 0 0 0 2.47 2.49C5.23 19.96 14 19.96 14 19.96s8.77 0 10.95-.59a3.51 3.51 0 0 0 2.47-2.49C28 14.69 28 10 28 10s0-4.69-.58-6.88Z"
+        fill="#FF0000"
+      />
+      <path d="M11.2 14.28 18.48 10 11.2 5.72v8.56Z" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+function LinkedInLogo({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="sv-brand-mark"
+    >
+      <rect width="24" height="24" rx="4" fill="#0A66C2" />
+      <path
+        d="M7.25 9.5H4.5V19h2.75V9.5ZM5.88 5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2ZM19.5 13.38c0-3.11-1.66-4.56-3.88-4.56-1.79 0-2.59.98-3.04 1.67V9.5H9.84c.04.88 0 9.5 0 9.5h2.74v-5.3c0-.29.02-.57.1-.77.23-.57.76-1.17 1.64-1.17 1.15 0 1.61.88 1.61 2.17V19h2.74v-5.62h.83Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
+}
 
 /* --------------------------------------------------------------------------
    01. Meta Ads: Layered Facebook, Instagram & WhatsApp Creative Stack
@@ -169,86 +212,172 @@ function GoogleAdsVisual() {
 }
 
 /* --------------------------------------------------------------------------
-   03. YouTube Ads & LinkedIn Boosting: Wide Dual-Platform Interactive Showcase
+   03. YouTube & LinkedIn Boosting: Real ImageKit Media Showcase
    -------------------------------------------------------------------------- */
+type BoostPlatform = "combined" | "youtube" | "linkedin";
+
+type BoostPlatformOption = {
+  id: BoostPlatform;
+  label: string;
+  asset: VisualAsset;
+  kicker: string;
+  headline: string;
+  note: string;
+  tags: string[];
+};
+
+const BOOST_PLATFORMS: BoostPlatformOption[] = [
+  {
+    id: "combined",
+    label: "All Platforms",
+    asset: visualAssets.youtubeLinkedInCombined,
+    kicker: "Dual-Platform Reach",
+    headline: "Authentic visibility across video and professional feeds.",
+    note: "Pair YouTube content promotion with LinkedIn profile and business page boosting so your brand stays visible to both viewers and decision-makers.",
+    tags: ["Authentic Audience Growth", "Brand Awareness"],
+  },
+  {
+    id: "youtube",
+    label: "YouTube",
+    asset: visualAssets.youtubeBoost,
+    kicker: "YouTube Promotion",
+    headline: "Expand real reach for your videos and channel.",
+    note: "Strategic YouTube content and channel promotion designed to help relevant audiences discover your story - without artificial engagement or shortcuts.",
+    tags: ["Channel Promotion", "Video Visibility"],
+  },
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    asset: visualAssets.linkedinBoost,
+    kicker: "LinkedIn Boosting",
+    headline: "Strengthen profile and business page visibility.",
+    note: "Targeted LinkedIn boosting that brings your insights, founder voice and company page updates in front of relevant professional audiences.",
+    tags: ["Business Page Visibility", "Professional Targeting"],
+  },
+];
+
 function YouTubeLinkedInVisual() {
-  const [activePlatform, setActivePlatform] = useState<"youtube" | "linkedin">(
-    "youtube"
-  );
+  const [selected, setSelected] = useState<BoostPlatform>("combined");
+  const [mountedIds, setMountedIds] = useState<BoostPlatform[]>(["combined"]);
+  const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
+  const [errorMap, setErrorMap] = useState<Record<string, boolean>>({});
+
+  const active =
+    BOOST_PLATFORMS.find((item) => item.id === selected) ?? BOOST_PLATFORMS[0];
+
+  const handleSelect = (id: BoostPlatform) => {
+    setSelected(id);
+    setMountedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  };
 
   return (
-    <div className="sv-visual sv-boost">
+    <div className="sv-visual sv-media-boost">
+      {/* Platform selector with authentic brand marks */}
       <div
-        className="sv-boost-tabs"
-        role="group"
-        aria-label="Campaign platform preview"
+        className="sv-platform-selector"
+        role="tablist"
+        aria-label="YouTube and LinkedIn platform view"
       >
-        <button
-          type="button"
-          className={`sv-pill${activePlatform === "youtube" ? " is-active" : ""}`}
-          aria-pressed={activePlatform === "youtube"}
-          onClick={() => setActivePlatform("youtube")}
-        >
-          YouTube Ads
-        </button>
-        <button
-          type="button"
-          className={`sv-pill${activePlatform === "linkedin" ? " is-active" : ""}`}
-          aria-pressed={activePlatform === "linkedin"}
-          onClick={() => setActivePlatform("linkedin")}
-        >
-          LinkedIn Profile &amp; Business Page
-        </button>
+        {BOOST_PLATFORMS.map((option) => {
+          const isActive = option.id === selected;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`sv-platform-btn${isActive ? " is-active" : ""}`}
+              onClick={() => handleSelect(option.id)}
+            >
+              {option.id === "combined" && (
+                <span className="sv-dual-marks" aria-hidden="true">
+                  <YouTubeLogo size={16} />
+                  <LinkedInLogo size={14} />
+                </span>
+              )}
+              {option.id === "youtube" && <YouTubeLogo size={18} />}
+              {option.id === "linkedin" && <LinkedInLogo size={16} />}
+              <span>{option.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="sv-boost-grid">
-        {/* YouTube Panel */}
+      {/* Masked image reveal stage preserving original aspect ratio */}
+      <div className="sv-media-frame-wrap">
         <div
-          className={`sv-boost-panel sv-yt-panel${activePlatform === "youtube" ? " is-highlighted" : ""}`}
-          onClick={() => setActivePlatform("youtube")}
+          className="sv-media-stage"
+          style={{
+            aspectRatio: `${active.asset.width} / ${active.asset.height}`,
+          }}
         >
-          <div className="sv-yt-screen">
-            <span className="sv-yt-screen-wave" aria-hidden="true" />
-            <span className="sv-yt-chip">YouTube Ads</span>
-            <span className="sv-yt-play-btn" aria-hidden="true">
-              <Play size={16} fill="currentColor" />
-            </span>
-            <div className="sv-yt-bar" aria-hidden="true">
-              <span />
-            </div>
-          </div>
-          <div className="sv-boost-copy">
-            <strong>Video Visibility &amp; Audience Reach</strong>
-            <span>
-              Put your videos and channel in front of relevant viewers through
-              authentic promotion.
-            </span>
-          </div>
-        </div>
+          {BOOST_PLATFORMS.filter((option) =>
+            mountedIds.includes(option.id)
+          ).map((option) => {
+            const isCurrent = option.id === selected;
+            const isLoaded = Boolean(loadedMap[option.id]);
+            const hasError = Boolean(errorMap[option.id]);
 
-        {/* LinkedIn Panel */}
-        <div
-          className={`sv-boost-panel sv-li-panel${activePlatform === "linkedin" ? " is-highlighted" : ""}`}
-          onClick={() => setActivePlatform("linkedin")}
-        >
-          <div className="sv-li-top">
-            <span className="sv-li-badge" aria-hidden="true">
-              in
-            </span>
-            <div>
-              <strong>LinkedIn Boosting</strong>
-              <span>Professional Audience Targeting</span>
-            </div>
-          </div>
-          <p className="sv-li-excerpt">
-            Amplify founder profiles, business page updates and thought
-            leadership so the right industry decision-makers notice your brand.
-          </p>
-          <div className="sv-li-footer">
-            <span>Brand Awareness</span>
-            <span>Authentic Growth</span>
+            return (
+              <div
+                key={option.id}
+                className={`sv-media-slide${isCurrent ? " is-active" : ""}`}
+                aria-hidden={!isCurrent}
+              >
+                {!isLoaded && !hasError && (
+                  <div className="sv-media-skeleton" aria-hidden="true" />
+                )}
+
+                {hasError ? (
+                  <div className="sv-media-error">
+                    <strong>{option.asset.label} visual unavailable</strong>
+                    <span>
+                      The image could not be loaded from the CDN right now.
+                    </span>
+                  </div>
+                ) : (
+                  <Image
+                    src={option.asset.url}
+                    alt={option.asset.alt}
+                    width={option.asset.width}
+                    height={option.asset.height}
+                    sizes="(max-width: 820px) 100vw, (max-width: 1080px) 92vw, 56vw"
+                    loading="lazy"
+                    decoding="async"
+                    className={`sv-media-img${isLoaded ? " is-loaded" : ""}`}
+                    style={{
+                      objectPosition: option.asset.objectPosition ?? "center",
+                    }}
+                    onLoad={() =>
+                      setLoadedMap((prev) =>
+                        prev[option.id] ? prev : { ...prev, [option.id]: true }
+                      )
+                    }
+                    onError={() =>
+                      setErrorMap((prev) =>
+                        prev[option.id] ? prev : { ...prev, [option.id]: true }
+                      )
+                    }
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Supporting content synced to selected platform */}
+      <div className="sv-media-caption" aria-live="polite">
+        <div className="sv-media-caption-head">
+          <span className="sv-media-kicker">{active.kicker}</span>
+          <div className="sv-media-tags">
+            {active.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
           </div>
         </div>
+        <strong className="sv-media-title">{active.headline}</strong>
+        <p className="sv-media-note">{active.note}</p>
       </div>
     </div>
   );
@@ -431,9 +560,9 @@ const SEO_QUERIES = [
     signals: ["Core Web Vitals", "Semantic DOM", "Clean Canonicals"],
   },
   {
-    query: "YouTube Ads & LinkedIn Boosting",
-    title: "YouTube Ads & LinkedIn Boosting | Growfinity",
-    breadcrumb: "growfinity > services > YouTube Ads & LinkedIn Boosting",
+    query: "YouTube & LinkedIn boosting",
+    title: "YouTube Promotion & LinkedIn Boosting | Growfinity",
+    breadcrumb: "growfinity > services > youtube-linkedin-boosting",
     snippet:
       "Authentic video visibility and professional audience reach for channels, profiles and business pages.",
     signals: ["Structured Data", "Clear Hierarchy", "Content Discovery"],
@@ -481,46 +610,46 @@ function SeoVisual() {
 }
 
 /* --------------------------------------------------------------------------
-   07. Digital Marketing: Interactive Strategy & Channel Flow Canvas
+   07. Digital Marketing: Sculptural Frosted-Glass Image Composition
    -------------------------------------------------------------------------- */
-const DM_CHANNELS = [
+const DM_PILLARS = [
   {
     id: "audience",
     label: "Audience",
     title: "Audience & competitor research",
     note: "Understanding who you want to reach and how your market communicates.",
-    curvePath: "M12 106 C76 98, 126 74, 190 66 C250 58, 294 34, 348 20",
-    dotX: 190,
-    dotY: 66,
+    shiftX: "0%",
+    shiftY: "0%",
   },
   {
     id: "content",
     label: "Content",
     title: "Content optimisation",
-    note: "Shaping clear, helpful messaging across web, search and campaign touchpoints.",
-    curvePath: "M12 108 C86 90, 146 84, 210 58 C264 38, 308 26, 348 16",
-    dotX: 210,
-    dotY: 58,
+    note: "Clear, helpful brand narratives across web, search and campaign touchpoints.",
+    shiftX: "-2%",
+    shiftY: "-1%",
   },
   {
     id: "strategy",
     label: "Strategy",
-    title: "Coordinated channel direction",
+    title: "Connected channel direction",
     note: "Organic search, paid campaigns and creative assets aligned toward one goal.",
-    curvePath: "M12 110 C92 102, 162 66, 232 48 C282 35, 316 20, 348 12",
-    dotX: 232,
-    dotY: 48,
+    shiftX: "2%",
+    shiftY: "1%",
   },
 ];
 
 function DigitalMarketingVisual() {
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = DM_CHANNELS[activeIdx];
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const current = DM_PILLARS[activeIdx];
+  const asset = visualAssets.digitalMarketing;
 
   return (
-    <div className="sv-visual sv-dm">
+    <div className="sv-dm-showcase">
       <div className="sv-dm-pills" role="group" aria-label="Marketing focus">
-        {DM_CHANNELS.map((ch, idx) => (
+        {DM_PILLARS.map((ch, idx) => (
           <button
             key={ch.id}
             type="button"
@@ -533,47 +662,48 @@ function DigitalMarketingVisual() {
         ))}
       </div>
 
-      <div className="sv-dm-canvas">
-        <svg
-          className="sv-dm-svg"
-          viewBox="0 0 360 124"
-          fill="none"
-          aria-hidden="true"
+      <div className="sv-dm-editorial-stage">
+        <div className="sv-dm-accent-plate" aria-hidden="true" />
+        <div
+          className="sv-dm-photo-mask"
+          style={{ aspectRatio: `${asset.width} / ${asset.height}` }}
         >
-          <path
-            d="M12 96 H348 M12 64 H348 M12 32 H348"
-            stroke="rgba(23,23,23,0.08)"
-            strokeWidth="1"
-          />
-          <path
-            d="M12 112 C95 104, 170 78, 348 34"
-            stroke="rgba(23,23,23,0.16)"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-          <path
-            d={current.curvePath}
-            stroke="#d95f43"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            className="sv-dm-active-path"
-          />
-          <circle
-            cx={current.dotX}
-            cy={current.dotY}
-            r="10"
-            fill="rgba(255,128,107,0.22)"
-          />
-          <circle cx={current.dotX} cy={current.dotY} r="4.5" fill="#171717" />
-          <circle cx="348" cy="16" r="4" fill="#d95f43" />
-        </svg>
+          {!loaded && !failed && (
+            <div className="sv-media-skeleton" aria-hidden="true" />
+          )}
 
-        <div className="sv-dm-caption">
-          <div>
-            <strong>{current.title}</strong>
-            <span>{current.note}</span>
-          </div>
-          <span className="sv-illustrative-tag">Illustrative strategy flow</span>
+          {failed ? (
+            <div className="sv-media-error">
+              <strong>Digital Marketing visual unavailable</strong>
+              <span>
+                The image could not be loaded from the CDN right now.
+              </span>
+            </div>
+          ) : (
+            <Image
+              src={asset.url}
+              alt={asset.alt}
+              width={asset.width}
+              height={asset.height}
+              sizes="(max-width: 820px) 100vw, 42vw"
+              loading="lazy"
+              decoding="async"
+              className={`sv-dm-photo${loaded ? " is-loaded" : ""}`}
+              style={{
+                objectPosition: asset.objectPosition ?? "center",
+                transform: `scale(1.04) translate(${current.shiftX}, ${current.shiftY})`,
+              }}
+              onLoad={() => setLoaded(true)}
+              onError={() => setFailed(true)}
+            />
+          )}
+        </div>
+
+        {/* Sculpted frosted-glass caption tucked across the lower edge (never obscuring subject) */}
+        <div className="sv-dm-glass-dock" aria-live="polite">
+          <span className="sv-dm-dock-tag">{current.label}</span>
+          <strong>{current.title}</strong>
+          <p>{current.note}</p>
         </div>
       </div>
     </div>

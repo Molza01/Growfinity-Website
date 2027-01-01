@@ -1,6 +1,6 @@
 .work { background: var(--ivory); }
 .intro {
-  padding: clamp(60px, 8vw, 140px) 6vw;
+  padding: clamp(44px, 5.4vw, 90px) 6vw clamp(60px, 8vw, 140px);
   display: grid;
   grid-template-columns: 3fr 2fr;
   gap: 18px 7%;
@@ -8,31 +8,28 @@
 }
 .label { font-size: clamp(14px, 1.1vw, 18px); font-weight: 700; }
 .intro .label { color: var(--coral-deep); grid-column: 1 / -1; }
-.intro h2 {
+.intro h1 {
   font-size: clamp(32px, 4.85vw, 94px);
   font-weight: 600;
   letter-spacing: -.045em;
   line-height: 1.12;
 }
-.intro h2 span { display: block; }
-.intro h2 span:last-child { color: var(--coral-deep); }
-.intro p:last-of-type {
-  color: var(--ink-soft);
-  max-width: 38ch;
-  font-size: clamp(16px, 1.35vw, 21px);
-  line-height: 1.6;
-}
-.intro a {
-  grid-column: 2;
-  display: inline-flex;
+.intro h1 span { display: block; }
+.intro h1 span:last-child { color: var(--coral-deep); }
+.projectIndex { width: min(100%, 460px); border-top: 1px solid var(--line); }
+.projectIndex a {
+  display: flex;
   align-items: center;
-  gap: 10px;
-  width: fit-content;
+  justify-content: space-between;
+  gap: 14px;
   min-height: 44px;
-  font-weight: 700;
-  border-bottom: 1px solid currentColor;
+  padding-block: clamp(8px, 1.1vw, 14px);
+  border-bottom: 1px solid var(--line);
 }
-.intro a:hover { color: var(--coral-deep); }
+.projectIndex span { display: block; font-size: .83rem; font-weight: 700; color: var(--ink-soft); }
+.projectIndex strong { font-size: clamp(16px, 1.6vw, 22px); font-weight: 800; line-height: 1.2; }
+.projectIndex svg { flex: none; }
+.projectIndex a:hover { color: var(--coral-deep); }
 
 .project {
   --paper: #18191b;
@@ -197,8 +194,7 @@
 
 @media (max-width: 900px) {
   .intro { grid-template-columns: 1fr; }
-  .intro a { grid-column: 1; }
-  .intro h2 { font-size: clamp(28px, 8.3vw, 60px); }
+  .intro h1 { font-size: clamp(28px, 8.3vw, 60px); }
   .project { padding: 72px 6vw; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: 660px; }
   .metadata { gap: 14px; padding-bottom: 14px; }

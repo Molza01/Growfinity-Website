@@ -5,7 +5,7 @@ import { GoogleMark } from "./GoogleSearch";
 import styles from "./CampaignVisual.module.css";
 
 function Photo({ name, alt }: { name: string; alt: string }) {
-  return <Image src={"/images/campaign/" + name + ".webp"} width={name === "shop" ? 1320 : 621} height={name === "shop" ? 743 : 621} alt={alt} />;
+  return <Image src={"/images/campaign/" + name + ".webp"} width={name === "shop" ? 1320 : 621} height={name === "shop" ? 743 : 621} sizes="(max-width: 640px) 86vw, (max-width: 1000px) 60vw, 680px" alt={alt} />;
 }
 
 const shots = [
@@ -24,16 +24,19 @@ function YouTubePreview() {
 
   const [image, alt, line] = shots[frame ?? 0];
   return (
-    <div className={styles.youtube}>
-      <div className={styles.platform}><i className={styles.playMark} />YouTube</div>
+    <figure className={styles.youtube}>
+      <div className={styles.previewHeader}>
+        <span className={styles.platform}><i className={styles.playMark} aria-hidden="true" />YouTube</span>
+        <span className={styles.previewDuration}>Ad preview · 0:06</span>
+      </div>
       <button type="button" className={styles.film} data-playing={frame !== null}
         aria-label={frame === null ? "Play six-second Zest preview" : "Stop Zest preview"}
         onClick={() => setFrame(frame === null ? 0 : null)}>
         <Photo key={image} name={image} alt={alt} />
         {frame === null ? <Play fill="white" /> : <><strong>{line}</strong><Square fill="white" /></>}
       </button>
-      <p>Zest Blood Orange &middot; Six-second spot</p>
-    </div>
+      <figcaption>Zest Blood Orange</figcaption>
+    </figure>
   );
 }
 
@@ -44,16 +47,20 @@ function Shop() {
   const size = pack ? "Six-pack" : "Single can";
   return (
     <div className={styles.shop}>
-      <div className={styles.chrome}><i /> zest.example / shop</div>
+      <div className={styles.chrome}>
+        <i aria-hidden="true" />
+        <span>zest.example / shop</span>
+        <span className={styles.demoLabel}>Storefront demo</span>
+      </div>
       <div className={styles.bar}>
         <strong>ZEST</strong>
         <button type="button" aria-pressed={!open} onClick={() => setOpen(false)}>Shop</button>
         <button type="button" aria-pressed={open} onClick={() => setOpen(!open)}>
-          <ShoppingBag size={15} /> Bag ({bag ? 1 : 0})
+          <ShoppingBag size={15} aria-hidden="true" /> Bag ({bag ? 1 : 0})
         </button>
       </div>
       <div className={styles.product}>
-        <Image src="/images/campaign/shop.webp" width={1320} height={743} alt="Zest blood orange soda with citrus and ice" />
+        <Image src="/images/campaign/shop.webp" width={1320} height={743} sizes="(max-width: 760px) 86vw, 590px" alt="Zest blood orange soda with citrus and ice" />
         <div>
           {open ? (
             <>
@@ -67,7 +74,7 @@ function Shop() {
             <>
               <strong>Blood<br />Orange.</strong>
               <p>Delivered chilled.</p>
-              <div role="group" aria-label="Sample product options">
+              <div className={styles.packOptions} role="group" aria-label="Choose a pack size">
                 <button type="button" aria-pressed={!pack} onClick={() => setPack(false)}>Single</button>
                 <button type="button" aria-pressed={pack} onClick={() => setPack(true)}>Six-pack</button>
               </div>
@@ -87,17 +94,20 @@ function Stockists() {
   const [local, setLocal] = useState(false);
   return (
     <div className={styles.search}>
-      <div className={styles.query}><GoogleMark /> blood orange soda near me <Search size={18} /></div>
-      <div role="group" aria-label="Compare search snippets" className={styles.switcher}>
-        <button type="button" aria-pressed={!local} onClick={() => setLocal(false)}>Before SEO</button>
-        <button type="button" aria-pressed={local} onClick={() => setLocal(true)}>After SEO</button>
+      <div className={styles.query}><GoogleMark /> blood orange soda near me <Search size={18} aria-hidden="true" /></div>
+      <p className={styles.exampleNote}>Zest example: compare the same search before and after adding a local stockist page.</p>
+      <div role="group" aria-label="Compare search result previews" className={`${styles.switcher} ${styles.comparison}`}>
+        <button type="button" aria-pressed={!local} aria-controls="zest-search-snippet" onClick={() => setLocal(false)}>Before SEO</button>
+        <button type="button" aria-pressed={local} aria-controls="zest-search-snippet" onClick={() => setLocal(true)}>After SEO</button>
       </div>
-      <div className={styles.snippet} aria-live="polite">
-        <small>{local ? "zest.example / stockists" : "zest.example"}</small>
-        <strong>{local ? "Where to buy Zest near you" : "Zest | Home"}</strong>
-        <p>{local ? "Find your nearest cafe, check opening hours or order blood orange soda for delivery." : "Welcome to Zest. Explore our flavours and discover our story."}</p>
+      <div id="zest-search-snippet" className={styles.snippet} aria-live="polite" aria-atomic="true">
+        <div>
+          <small>{local ? "zest.example / stockists" : "zest.example"}</small>
+          <strong>{local ? "Where to buy Zest near you" : "Zest | Home"}</strong>
+          <p>{local ? "Find your nearest café, check opening hours or order blood orange soda for delivery." : "Welcome to Zest. Explore our flavours and discover our story."}</p>
+        </div>
+        <Photo name={local ? "cafe" : "zest"} alt={local ? "Zest at a local café" : "Zest soda"} />
       </div>
-      <Photo name={local ? "cafe" : "zest"} alt={local ? "Zest at a local cafe" : "Zest soda"} />
     </div>
   );
 }
@@ -106,62 +116,73 @@ function LinkedInPost() {
   const [trade, setTrade] = useState(false);
   return (
     <div className={styles.post}>
-      <div className={styles.platform}><b className={styles.inMark}>in</b>LinkedIn</div>
-      <p><b>Zest</b> &middot; Promoted</p>
-      <p>Run a cafe? Try blood orange on your summer menu.</p>
-      <Photo name="cafe" alt="Two red Zest cans on a cafe counter" />
-      <button type="button" aria-expanded={trade} onClick={() => setTrade(!trade)}>
-        {trade ? "Hide targeting" : "Who sees this post?"} <span>{trade ? "−" : "+"}</span>
+      <div className={styles.previewHeader}>
+        <span className={styles.platform}><b className={styles.inMark} aria-hidden="true">in</b>LinkedIn</span>
+        <span className={styles.previewDuration}>Post preview</span>
+      </div>
+      <p className={styles.postMeta}><b>Zest</b> &middot; Promoted</p>
+      <p>Stock drinks for a café or restaurant? Request a Zest Blood Orange tasting sample for your summer menu.</p>
+      <Photo name="cafe" alt="Two red Zest cans on a café counter" />
+      <button type="button" aria-expanded={trade} aria-controls="zest-linkedin-audience" onClick={() => setTrade(!trade)}>
+        {trade ? "Hide target audience" : "See who this post targets"} <span aria-hidden="true">{trade ? "−" : "+"}</span>
       </button>
-      {trade && <p>Cafe owners, restaurant managers and beverage buyers.</p>}
+      <p id="zest-linkedin-audience" hidden={!trade}>Café owners, restaurant managers and wholesale beverage buyers.</p>
     </div>
   );
 }
 
 function BrandKit() {
-  const [packaging, setPackaging] = useState(true);
   return (
-    <div className={styles.identity}>
-      <Photo name={packaging ? "identity" : "zest"} alt={packaging ? "Zest packaging, printed coaster and colour samples" : "Cream lettering on the red Zest can"} />
-      <div className={styles.switcher} role="group" aria-label="Brand applications">
-        <button type="button" aria-pressed={packaging} onClick={() => setPackaging(true)}>Packaging</button>
-        <button type="button" aria-pressed={!packaging} onClick={() => setPackaging(false)}>Product ad</button>
-      </div>
+    <div className={styles.brandGallery} role="group" aria-label="Zest brand applications">
+      <figure>
+        <Photo name="identity" alt="Zest packaging, printed coaster and colour samples" />
+        <figcaption>Packaging and print</figcaption>
+      </figure>
+      <figure>
+        <Photo name="zest" alt="Zest product ad with a red soda can and slices of blood orange" />
+        <figcaption>Campaign artwork</figcaption>
+      </figure>
     </div>
   );
 }
 
 const plans = [
-  [
-    ["opening", "YouTube short", "Introduce the flavour"],
-    ["zest", "Google Ads", "Reach shoppers looking for soda"],
-    ["shop", "Website checkout", "Measure six-pack orders"],
-  ],
-  [
-    ["identity", "Trade catalogue", "Show the range and case sizes"],
-    ["cafe", "LinkedIn post", "Offer samples to cafe owners"],
-    ["zest", "Enquiry form", "Track wholesale requests"],
-  ],
+  {
+    name: "Shoppers",
+    goal: "Drive online six-pack orders",
+    steps: [
+      ["Awareness", "Introduce the flavour in a YouTube short."],
+      ["Offer", "Use Google Ads to send ready shoppers to the six-pack page."],
+      ["Measure", "Count completed six-pack orders."],
+    ],
+  },
+  {
+    name: "Café owners",
+    goal: "Get wholesale sample requests",
+    steps: [
+      ["Awareness", "Reach café owners with a promoted LinkedIn post."],
+      ["Offer", "Show case sizes in the trade catalogue and offer samples."],
+      ["Measure", "Count qualified wholesale requests."],
+    ],
+  },
 ];
 
 function WeeklyPlan() {
-  const [audience, setAudience] = useState(0);
   return (
-    <div className={styles.plan}>
-      <strong>Zest / Weekly plan</strong>
-      <div role="group" aria-label="Choose a target audience" className={styles.switcher}>
-        {["Shoppers", "Cafe owners"].map((name, i) => (
-          <button key={name} type="button" aria-pressed={audience === i} onClick={() => setAudience(i)}>{name}</button>
+    <section className={styles.strategy} aria-labelledby="strategy-example-heading">
+      <h3 id="strategy-example-heading">Zest campaign example</h3>
+      <div className={styles.strategyTracks}>
+        {plans.map(({ name, goal, steps }) => (
+          <article key={name} className={styles.strategyTrack}>
+            <p>{name}</p>
+            <h4>{goal}</h4>
+            <dl>
+              {steps.map(([stage, detail]) => <div key={stage}><dt>{stage}</dt><dd>{detail}</dd></div>)}
+            </dl>
+          </article>
         ))}
       </div>
-      <div aria-live="polite">
-        {plans[audience].map(([image, channel, outcome]) => (
-          <div key={channel} className={styles.task}>
-            <Photo name={image} alt="" /><span><b>{channel}</b>{outcome}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    </section>
   );
 }
 

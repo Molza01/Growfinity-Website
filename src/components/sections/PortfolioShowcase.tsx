@@ -31,7 +31,7 @@ export function PortfolioShowcase({ project }: { project: PortfolioProject }) {
                 <span>{page ? shot.description : project.industry}</span>
               </div>
             ) : (
-              <Image src={shot.url} alt={shot.alt} width={shot.width} height={shot.height}
+              <Image src={shot.url} alt={shot.alt} width={shot.width} height={shot.height} sizes="(max-width: 800px) 90vw, (max-width: 1400px) 58vw, 800px"
                 onError={() => setFailed((ids) => [...ids, shot.id])} />
             )}
           </div>

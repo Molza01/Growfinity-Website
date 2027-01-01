@@ -3,7 +3,7 @@
 import { MetaMark } from "../hero/MetaMark";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { gsap } from "gsap";
 import { GoogleSearch } from "./GoogleSearch";
 import { ChapterAnchors, CampaignJourney, chapterStart, createJourney, journeyLength, placementTurn, searchStart } from "./CampaignJourney";
@@ -11,8 +11,8 @@ import { ServiceTools } from "./ServiceTools";
 import styles from "./MetaCampaign.module.css";
 
 const placements = [
-  { name: "Instagram Stories", copy: "A first look at the flavour, with a direct link to the shop." },
-  { name: "Facebook Feed", copy: "A six-pack offer for returning shoppers. We track orders from the ad." },
+  { name: "Instagram Stories", copy: "The Story introduces the flavour to new shoppers and links straight to the shop." },
+  { name: "Facebook Feed", copy: "The feed ad gives returning shoppers a six-pack offer and tracks orders from the ad." },
 ];
 
 export function MetaCampaign({ connected }: { connected: boolean }) {
@@ -205,25 +205,26 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
               <span className={styles.badge} data-meta-badge aria-hidden="true"><MetaMark /></span>
               Meta Ads
             </h2>
-            <p className={styles.kicker}>for Instagram and Facebook</p>
-            <p className={styles.description}>Who can actually buy? For Zest, our fictional soda brand, we start with the neighbourhoods where it delivers.</p>
+            <p className={styles.kicker}>One campaign, two ad formats</p>
+            <p className={styles.description}>Zest is a fictional soda brand. Both ads target neighbourhoods it delivers to, and each gives shoppers a different reason to click.</p>
           </div>
           <div className={styles.art} aria-hidden="true">
             <div ref={rotor} className={styles.rotor}>
               <div className={styles.story}>
-                <Image src="/images/campaign/zest.webp" alt="" fill unoptimized />
+                <Image src="/images/campaign/zest.webp" alt="" fill sizes="(max-width: 600px) 52vw, 390px" />
                 <span>Best served cold.</span>
                 <b>Shop Zest &rarr;</b>
               </div>
               <div className={styles.feed}>
-                <Image src="/images/campaign/zest.webp" alt="" width={621} height={621} unoptimized />
+                <Image src="/images/campaign/zest.webp" alt="" width={621} height={621} sizes="(max-width: 600px) 64vw, 475px" />
                 <div><strong>Blood orange, on ice.</strong><span>Save 10% on a six-pack.</span></div>
               </div>
             </div>
             <small>Growfinity &middot; In-house concept</small>
           </div>
           <div className={styles.controls}>
-            <div role="group" aria-label="Ad placement" className={styles.choices}>
+            <p id="meta-placement-label" className={styles.placementLabel}>Switch ad preview</p>
+            <div role="group" aria-labelledby="meta-placement-label" className={styles.choices}>
               {placements.map(({name}, index) => (
                 <button key={name} type="button" aria-pressed={active === index} onClick={() => select(index)}>
                   <i aria-hidden="true" className={index ? styles.facebook : styles.instagram}>{index ? "f" : null}</i>{name}
@@ -232,9 +233,6 @@ export function MetaCampaign({ connected }: { connected: boolean }) {
             </div>
             <p className={styles.caption} aria-live="polite">{placements[active].copy}</p>
             <div className={styles.links}>
-              <a className="button" href="#contact" onClick={() => window.dispatchEvent(new CustomEvent("growfinity:select-service", { detail: {service: "Meta Ads"} }))}>
-                Plan your ads <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
               <a href="#services">All services <ArrowDown size={15} aria-hidden="true" /></a>
             </div>
             <ServiceTools service="meta" />

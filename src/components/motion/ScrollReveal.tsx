@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 type ScrollRevealProps = {
   children: ReactNode;
@@ -31,33 +29,43 @@ export function ScrollReveal({
       return;
     }
 
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const targets = staggerSelector
-        ? el.querySelectorAll(staggerSelector)
-        : [el];
-      if (!targets.length) return;
+    let disposed = false;
+    let revert: (() => void) | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
 
-      gsap.fromTo(
-        targets,
-        { opacity: 0, y },
-        {
-          opacity: 1,
-          y: 0,
-          duration,
-          stagger: staggerSelector ? 0.08 : 0,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: el,
-            start,
-            once: true,
-          },
-        }
-      );
-    }, el);
+      void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+        if (disposed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        // Leave cards visible if a visitor has already jumped to the section.
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.75) return;
 
-    return () => ctx.revert();
+        const targets = staggerSelector ? el.querySelectorAll(staggerSelector) : [el];
+        if (!targets.length) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const ctx = gsap.context(() => {
+          gsap.fromTo(targets, { opacity: 0, y }, {
+            opacity: 1,
+            y: 0,
+            duration,
+            stagger: staggerSelector ? 0.08 : 0,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: el, start, once: true },
+          });
+        }, el);
+        revert = () => ctx.revert();
+      }).catch(() => {
+        // The section stays readable if the optional animation cannot load.
+      });
+    }, { rootMargin: "700px 0px" });
+    observer.observe(el);
+
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      revert?.();
+    };
   }, [duration, staggerSelector, start, y]);
 
   return (

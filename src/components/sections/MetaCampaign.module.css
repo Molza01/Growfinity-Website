@@ -75,27 +75,51 @@
   line-height: 1.06;
 }
 .description, .caption { max-width: min(40ch,96%); text-wrap: pretty; line-height: 1.5; color: #f5e7e2; font-size: clamp(16px,1.32vw,21px); }
-.choices { display: flex; margin-top: 21px; gap: 22px; }
-.choices button {
-  min-height:44px; display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #d9c7c9;
-  background: transparent;
-  border-bottom: 2px solid #ffffff36;
-  font-size: 14px;
-  padding: 12px 0;
-  cursor: pointer;
-  transition: color .2s, border-color .2s;
+.placementLabel {
+  margin: clamp(12px, 2.3svh, 22px) 0 7px;
+  color: #ffc3a0;
+  font-size: 13px;
+  font-weight: 750;
 }
-.choices button[aria-pressed="true"], .choices button:hover { color: white; border-color: var(--coral); }
-.caption { color: #dccacf; font-size: clamp(14px,1.04vw,16px); min-height: 3em; margin: 14px 0 24px; }
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 394px);
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #fff4e32e;
+  border-radius: 10px;
+  background: #180f0d50;
+}
+.choices button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #e9d9d8;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.choices button:hover { color: #fff; background: #fff4e315; }
+.choices button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #ffbc9a80;
+  background: #ffbc9a28;
+}
+.choices button:focus-visible { outline-color: #ffc3a0; }
+.caption { color: #eadbd8; font-size: clamp(14px,1.04vw,16px); min-height: 3em; margin: 9px 0 8px; }
 .links, .links a { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .links { gap: 24px; flex-wrap: wrap; }
 .links a { min-height:44px; }
-.links a:first-child { background: var(--ivory); color: var(--ink); }
-.links a:first-child:hover { background: var(--coral); }
-.links a:last-child:hover { color: #ffbc9a; }
+.links a:hover { color: #ffbc9a; }
 .art {
   position: relative;
   z-index: 1;
@@ -195,19 +219,17 @@
   .layout { display: flex; flex-direction: column; max-width: 520px; }
   .intro, .controls { width: 100%; text-align: center; }
   .description, .caption { margin-inline: auto; }
-  .choices, .links { justify-content: center; }
+  .choices { margin-inline: auto; }
+  .links { justify-content: center; }
   .intro h2 { font-size: clamp(52px,12vw,80px); }
   .description { font-size: 15px; }
   .art { width: 100%; height: clamp(335px,102vw,520px); margin-top: 12px; }
-  .choices { flex-wrap: wrap; gap: 15px; margin-top: 12px; }
-  .choices button { font-size: 13px; gap: 5px; }
+  .choices button { font-size: 13px; gap: 5px; padding-inline: 7px; justify-content:center; }
   .links { gap: 16px; }
   .links a { font-size: 13px; }
-  .links a:first-child { padding: 0 14px; }
 }
 @media (max-width: 380px) {
   .links { gap: 12px; }
-  .choices { gap: 8px; }
   .choices button { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -220,8 +242,6 @@
 
 .anchor div,.searchAnchor div{scroll-margin-top:inherit}
 @media (width < 900px), (height < 640px), (orientation:portrait) {
-  .links, .choices { row-gap:8px }
-  .choices button { min-height:44px }
   .art { height:clamp(310px,min(108vw,62svh),520px) }
 }
 @media (orientation:portrait) and (min-width:640px) {
@@ -253,5 +273,5 @@
 .controls,.layout { min-width:0 }
 @media (max-height:760px) and (min-width:900px) and (orientation:landscape) {
   .caption { margin:8px 0 10px }
-  .choices { margin-top:10px }
+  .placementLabel { margin-top:10px }
 }

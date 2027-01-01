@@ -9,17 +9,16 @@ import styles from "./CampaignJourney.module.css";
 
 const scenes = [
   ["services", "Our services", "Explore our services", ""],
-  ["service-youtube-linkedin-boosting", "YouTube Ads", "Open with the fizz.", "We test different opening shots, promote the cut viewers keep watching and track visits to the shop."],
-  ["linkedin", "LinkedIn Boosting", "Get on the menu.", "We put a wholesale offer in front of cafe owners and buyers, then track requests for samples."],
-  ["service-website-design-development", "Website design & development", "From storefront to checkout.", "We build custom websites, business and enterprise applications, and e-commerce stores. For Zest, shoppers can check delivery before they pay."],
-  ["service-seo-optimisation", "Search engine optimisation", "Where can I buy it?", "We build stockist pages around local searches, improve how Google reads them and track visits from unpaid results."],
-  ["service-branding-creative-design", "Branding & creative design", "One look, from can to coaster.", "We pair blood orange red with cream lettering so customers recognise Zest on the shelf, at the counter and on the way home."],
-  ["service-digital-marketing", "Digital marketing strategy", "One launch, two audiences.", "We plan the week around two goals for Zest. Online shoppers place orders. Cafe owners request samples. We measure each separately."],
-  ["about", "About Growfinity Digital Solutions", "Get found. Get chosen.", "We’re a digital agency. We design your brand, build your website and run ads that bring people to it. Then we track the calls, bookings and orders that matter to you."],
+  ["service-youtube-linkedin-boosting", "YouTube Ads", "Open with the fizz.", "Play the six-second Zest ad. The can cracks open, the blood orange flavour takes centre stage, and the final shot tells viewers where to find it. We test opening shots and track how many viewers keep watching or visit the shop."],
+  ["linkedin", "LinkedIn Boosting", "Get on the menu.", "This promoted Zest post shows how we reach café owners and wholesale buyers on LinkedIn. The offer gives them a reason to respond: request a tasting sample before deciding whether to stock the drink. We track sample requests to see how the post performs."],
+  ["service-website-design-development", "Website design & development", "From storefront to shopping bag.", "Try the Zest storefront: choose a single can or a six-pack, then add it to the bag to review or remove your selection. We build this kind of shopping experience alongside custom websites and applications for businesses and enterprises."],
+  ["service-seo-optimisation", "Search engine optimisation", "Be there when customers search.", "We find the searches your customers use, fix pages that are hard to find or index, and improve the content that answers those searches. Then we track organic visibility and the actions it brings."],
+  ["service-branding-creative-design", "Branding & creative design", "Make your brand recognisable.", "We design the identity your team needs to use every day: a logo, colours, typography and guidelines. Then we apply it to the places customers actually see you, from packaging and signage to web pages and ad creative."],
+  ["service-digital-marketing", "Digital marketing strategy", "Give each channel a job.", "We start with a business goal, choose the channels and offers that suit each audience, and agree on what to measure before launch. This example shows why a sales campaign and a lead generation campaign need different plans."],
+  ["about", "About Growfinity Digital Solutions", "Get found. Get chosen.", "Growfinity is a digital studio for businesses that need their brand, website and marketing to work together. We can build a new presence from the ground up or start with the part of your current setup that needs the most attention."],
   ...processStages.map((step,i) => [i ? "stage-"+step.number : "process", step.label, step.title, step.description]),
 ];
 
-const aliases: Record<number,string> = {7:"philosophy"};
 const labels = ["Explore", "YouTube", "LinkedIn", "Website", "SEO", "Brand", "Strategy", "About", "Research", "Competitors", "Week", "Reports"];
 const serviceLinks = [
   ["Branding & creative design", "service-branding-creative-design", "Give the product a recognisable look."],
@@ -34,11 +33,21 @@ const serviceLinks = [
 export const placementTurn = 0.65;
 export const searchStart = placementTurn + 0.95;
 export const chapterStart = searchStart + 1.05;
-export const journeyLength = chapterStart + scenes.length - .5;
+type JourneyMode = "services" | "about";
+const aboutIndex = scenes.findIndex(([id]) => id === "about");
+const serviceScenes = scenes.slice(0, aboutIndex);
+const aboutScenes = scenes.slice(aboutIndex);
+export const journeyLength = chapterStart + serviceScenes.length - .5;
+export const aboutJourneyLength = aboutScenes.length - .5;
 
-export function ChapterAnchors() {
-  return scenes.map(([id],i) => <div key={id} className={styles.anchor} data-marker style={{"--marker-top":`calc(var(--approach, 0px) + ${(chapterStart+i)*100}svh)`} as CSSProperties}>
-    <div id={id} />{aliases[i] && <div id={aliases[i]}/>}
+function chapters(mode: JourneyMode) {
+  return mode === "about" ? aboutScenes : serviceScenes;
+}
+
+export function ChapterAnchors({ mode = "services" }: { mode?: JourneyMode }) {
+  const offset = mode === "about" ? 0 : chapterStart;
+  return chapters(mode).map(([id],i) => <div key={id} className={styles.anchor} data-marker style={{"--marker-top":`calc(var(--approach, 0px) + ${(offset+i)*100}svh)`} as CSSProperties}>
+    <div id={id} />{id === "about" && <div id="philosophy"/>}
   </div>);
 }
 
@@ -58,14 +67,17 @@ function Can({ turn }: { turn: number }) {
   </div>;
 }
 
-export function CampaignJourney() {
+export function CampaignJourney({ mode = "services" }: { mode?: JourneyMode }) {
+  const currentScenes = chapters(mode);
+  const offset = mode === "about" ? aboutIndex : 0;
   const [goal, setGoal] = useState(0);
   const [highlight, setHighlight] = useState<number | null>(null);
   const turn = highlight === null ? 0 : (highlight < 4 ? -1 : 1) * (12 + highlight % 4 * 8);
   return <div data-journey className={styles.journey}>
     <div className={styles.studio} data-studio />
-    <Can turn={turn}/>
-    {scenes.map(([id,label,title,copy],i) => {
+    {mode === "services" && <Can turn={turn}/>}
+    {currentScenes.map(([id,label,title,copy],index) => {
+      const i = index + offset;
       const service = servicesList.find(item=>"service-"+item.id === (i === 2 ? scenes[1][0] : id));
       const step = processStages[i - (scenes.length - processStages.length)];
       const inBrief = id === "about" || Boolean(step);
@@ -74,7 +86,10 @@ export function CampaignJourney() {
           {i === 0 ? (
             <>
               <h2>{title}</h2>
-              <nav className={styles.index} aria-label="Service index"
+              <p id="service-index-prompt" className={styles.indexPrompt}>
+                Select a service to jump to its example in the Zest campaign.
+              </p>
+              <nav className={styles.index} aria-label="Service examples" aria-describedby="service-index-prompt"
                 onPointerLeave={() => setHighlight(null)} onBlur={() => setHighlight(null)}>
                 {serviceLinks.map(([name, target], index) => (
                   <a key={target} href={"#" + target}
@@ -84,7 +99,7 @@ export function CampaignJourney() {
                   </a>
                 ))}
               </nav>
-              <p className={styles.hint}>{highlight === null ? "Choose a service to see it in action." : serviceLinks[highlight][2]}</p>
+              <p className={styles.hint}>{highlight === null ? null : serviceLinks[highlight][2]}</p>
             </>
           ) : (
             <>
@@ -93,11 +108,14 @@ export function CampaignJourney() {
               <p className={styles.body}>{copy}</p>
             </>
           )}
-          {service && <ServiceTools service={id} />}
-          {step && <p className={styles.note}>{step.collaborationNote}</p>}
-          {service && <a className={styles.link} href="#contact" onClick={()=>window.dispatchEvent(new CustomEvent("growfinity:select-service",{detail:{service:service.title}}))}>Talk to us <ArrowUpRight size={17}/></a>}
+          {service && id !== "service-digital-marketing" && id !== "service-seo-optimisation" && <ServiceTools service={id} />}
+          {step?.collaborationNote && <p className={styles.note}>{step.collaborationNote}</p>}
+          {id === "service-digital-marketing" && (
+            <a className={styles.link} href="/contact?service=digital-marketing">
+              Discuss your project <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          )}
           {id==="about" && <a className={styles.link} href="#process">How we work &darr;</a>}
-          {i===scenes.length-1 && <a className={styles.link} href="#work">See our work &darr;</a>}
         </div>
         {inBrief && <div className={styles.visual} data-visual>
           <GrowthBrief slug={id} goal={goal} onGoal={setGoal} />
@@ -105,8 +123,8 @@ export function CampaignJourney() {
         {service && <div className={styles.visual} data-visual><CampaignVisual slug={id} /></div>}
       </section>;
     })}
-    <nav className={styles.rail} aria-label="Campaign chapters">
-      {scenes.map(([id],i)=><a key={id} href={"#"+id}>{labels[i]}</a>)}
+    <nav className={styles.rail} aria-label={mode === "about" ? "About and process chapters" : "Campaign chapters"}>
+      {currentScenes.map(([id],i)=><a key={id} href={"#"+id}>{labels[i + offset]}</a>)}
     </nav>
   </div>;
 }
@@ -117,21 +135,25 @@ const colors = ["#ffdbb1","#441311","#19283a","#f5e9d3","#f7d8bc","#881f13","#2a
 const clamp = (v:number)=>Math.max(0,Math.min(1,v));
 const smooth = (x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
 
-export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
+export function createJourney(stage: HTMLElement, thumbnail?: HTMLElement) {
+  const offset = thumbnail ? 0 : aboutIndex;
+  const start = thumbnail ? chapterStart : 0;
   const root = stage.querySelector<HTMLElement>("[data-journey]")!;
-  const model = root.querySelector<HTMLElement>("[data-model]")!;
+  const model = root.querySelector<HTMLElement>("[data-model]");
+  const camera = model?.parentElement;
   const studio = root.querySelector<HTMLElement>("[data-studio]")!;
   const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel]"));
   const visuals = panels.map(panel => panel.querySelector<HTMLElement>("[data-visual]"));
   const rail = root.querySelectorAll(":scope > nav > a");
   let origin:number[] = [];
   const measure = ()=>{
+    if (!thumbnail || !model) return;
     const rect=thumbnail.getBoundingClientRect(), screen=stage.getBoundingClientRect();
     origin=[100*(rect.left+rect.width/2-screen.left)/screen.width,100*(rect.top+rect.height/2-screen.top)/screen.height,rect.width*.36/model.offsetWidth,-10,0,12];
   };
   measure();
   const draw = (progress:number)=>{
-    const p=Math.min(panels.length-1,progress-chapterStart);
+    const p=Math.min(panels.length-1,progress-start);
     const entry=smooth((p+.75)/.72);
     root.style.visibility=entry ? "visible":"hidden";
     root.inert=entry<.6;
@@ -140,11 +162,12 @@ export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
     const i=Math.max(0,Math.floor(p)), next=Math.min(i+1,panels.length-1);
     // Before chapter zero, entry drives only the can. Keep the service index background light.
     const t=smooth((p-i-.12)/.76);
-    const camera = model.parentElement!;
     const opacity = 1 - smooth((p - .1) / .38);
-    camera.style.opacity = String(opacity);
-    camera.style.visibility = opacity ? "visible" : "hidden";
-    if (opacity) {
+    if (camera) {
+      camera.style.opacity = String(opacity);
+      camera.style.visibility = opacity ? "visible" : "hidden";
+    }
+    if (opacity && camera && model) {
       const from = p < 0 ? origin : poses[0];
       const to = p < 0 ? poses[0] : poses[1];
       const [x,y,size,pitch,spin,roll] = from.map((v,k) => v + (to[k]-v)*(p < 0 ? entry : t));
@@ -154,12 +177,13 @@ export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
       const yaw = spin + (p >= 0 ? 51*Math.sin(Math.PI*t) : 0);
       model.style.transform = "translate(-50%,-50%) scale("+size+") rotateZ("+roll+"deg) rotateX("+pitch+"deg) rotateY("+yaw+"deg)";
     }
-    root.style.backgroundColor=`color-mix(in srgb, ${colors[i]} ${100-100*t}%, ${colors[next]})`;
-    root.style.color=(p>=.5 && p<2.5)||(p>=4.5 && p<10.5)?"#fff7ed":"#201712";
-    studio.style.opacity=String(.6*smooth(1-Math.abs(p-7)));
+    root.style.backgroundColor=`color-mix(in srgb, ${colors[i + offset]} ${100-100*t}%, ${colors[next + offset]})`;
+    const position = p + offset;
+    root.style.color=(position>=.5 && position<2.5)||(position>=4.5 && position<10.5)?"#fff7ed":"#201712";
+    studio.style.opacity=String(.6*smooth(1-Math.abs(position-aboutIndex)));
     panels.forEach((panel,index)=>{
       const d=index-p;
-      const alpha=index >= 7 ? 1-smooth((Math.abs(d)-.34)/.26) : 1-smooth((Math.abs(d)-.25)/.4);
+      const alpha=index + offset >= aboutIndex ? 1-smooth((Math.abs(d)-.34)/.26) : 1-smooth((Math.abs(d)-.25)/.4);
       if (!alpha && panel.style.visibility === "hidden" && panel.inert) return;
       panel.style.visibility=alpha?"visible":"hidden";
       panel.style.opacity=String(alpha);
@@ -173,6 +197,10 @@ export function createJourney(stage: HTMLElement, thumbnail: HTMLElement) {
     });
   };
   return {draw,measure,reset:()=>{
-    [root,model,model.parentElement!,studio,...panels,...visuals.filter((el): el is HTMLElement => el !== null)].forEach(el=>{el.removeAttribute("style");el.inert=false});
+    [root,model,camera,studio,...panels,...visuals].forEach(el=>{
+      if (!el) return;
+      el.removeAttribute("style");
+      el.inert=false;
+    });
   }};
 }

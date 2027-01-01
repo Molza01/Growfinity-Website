@@ -6,6 +6,7 @@
 }
 .layout > * { min-width: 0 }
 .layout :focus-visible { outline-color: var(--ink) }
+.routeLabel { margin-bottom: 9px; font-size: .83rem; font-weight: 800; letter-spacing: .065em; text-transform: uppercase; }
 .heading {
   font-size: clamp(46px, 5.6vw, 84px);
   line-height: 1.04;

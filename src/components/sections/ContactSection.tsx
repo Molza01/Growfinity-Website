@@ -16,8 +16,8 @@ const topics = {
   "digital-marketing": ["Digital marketing", "What would growth look like for you?", "We want to turn more of our online enquiries into showroom visits."],
 };
 
-export function ContactSection() {
-  const [service, setService] = useState("");
+export function ContactSection({ initialService = "" }: { initialService?: string }) {
+  const [service, setService] = useState(initialService);
   const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">("idle");
   const [email, setEmail] = useState("");
   const [length, setLength] = useState(0);
@@ -79,7 +79,8 @@ export function ContactSection() {
     <section id="contact" className="contact-section" aria-labelledby="contact-heading">
       <div className={`section-shell ${styles.layout}`}>
         <div>
-          <h2 id="contact-heading" className={styles.heading}>What’s next for your business?</h2>
+          <p className={styles.routeLabel}>Contact Growfinity</p>
+          <h1 id="contact-heading" className={styles.heading}>What’s next for your business?</h1>
           <p className={styles.intro}>Pick a starting point, or just tell us what you have in mind.</p>
           <div className={styles.topics} role="group" aria-label="Choose a service">
             {servicesList.map(({ id, title }) => (

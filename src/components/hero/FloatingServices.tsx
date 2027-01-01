@@ -17,7 +17,7 @@ function glide(value: number) {
   return t < .5 ? distance / (1 - ramp) : 1 - distance / (1 - ramp);
 }
 
-function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
+function animateCards(nav: HTMLElement, hero: HTMLElement, badge?: HTMLElement | null) {
   const cards = Array.from(nav.querySelectorAll("a"), (link, index) => ({
     link,
     angle: parseFloat(getComputedStyle(link).getPropertyValue("--angle")) || 0,
@@ -71,7 +71,7 @@ function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
     // Measure untransformed centers so the spring never reacts to its own movement.
     const bounds = nav.getBoundingClientRect();
     const viewport = hero.getBoundingClientRect();
-    const target = badge.getBoundingClientRect();
+    const target = badge?.getBoundingClientRect();
     const amplitude = Math.min(1, bounds.width / 950);
     const { centers, markX, markY, markWidth } = layout;
     // Use the hero's stable layout height so mobile browser chrome cannot
@@ -86,7 +86,7 @@ function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
     filtered = scrolled + Math.max(-lag, Math.min(lag, (filtered ?? scrolled) - scrolled))
       * Math.exp(-dt / .085);
     const travel = Math.min(.87 * extent, Math.max(.68 * extent,
-      target.top + target.height / 2 - bounds.top - centers[metaIndex].top));
+      target ? target.top + target.height / 2 - bounds.top - centers[metaIndex].top : 0));
     const time = (filtered - extent * .025) / travel;
     const flight = glide(time);
     const morph = ease(flight / .75);
@@ -95,7 +95,7 @@ function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
     // Compensate for native scroll during flight, but lock both ends to the page.
     const follow = (scrolled - filtered) * ease(time / .18) * ease((1 - time) / .18);
 
-    badge.style.opacity = String(ease(landing * 2));
+    if (badge) badge.style.opacity = String(ease(landing * 2));
     cards.forEach((card, i) => {
       const { link, phase, angle } = card;
       const center = centers[i];
@@ -112,13 +112,13 @@ function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
       card.y += card.vy * dt;
 
       const drift = Math.sin(elapsed * (1 + i * .035) + phase);
-      const free = (1 - (link === meta ? flight : progress)) * amplitude;
+      const free = (1 - (link === meta && target ? flight : progress)) * amplitude;
       let x = (card.x * 36 + Math.cos(elapsed * .84 + phase) * 2.4) * free;
       let y = (card.y * 36 + drift * 6.5) * free;
       let roll = angle + drift * 1.7 * free;
       let scale = 1;
       let stretch = 1;
-      if (link === meta) {
+      if (link === meta && target) {
         // Bow away from the introduction, then ease into the actual badge.
         const bend = Math.min(bounds.width * .065, Math.max(0, cx - center.width / 2 - 10));
         x += (target.left + target.width / 2 - cx) * flight - bend * arc;
@@ -165,8 +165,10 @@ function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
       draw(last);
     } else {
       // A fast swipe can hide the hero before the filtered motion settles.
-      meta.style.opacity = "0";
-      badge.style.opacity = "";
+      if (badge) {
+        meta.style.opacity = "0";
+        badge.style.opacity = "";
+      }
       reset();
     }
   });
@@ -186,7 +188,7 @@ function animateCards(nav: HTMLElement, hero: HTMLElement, badge: HTMLElement) {
     mark.style.transform = "";
     meta.removeAttribute("data-travel");
     label.style.opacity = "";
-    badge.style.opacity = "";
+    if (badge) badge.style.opacity = "";
   };
 }
 
@@ -196,7 +198,7 @@ export function FloatingServices({ children }: { children: ReactNode }) {
     const nav = root.current;
     const hero = nav?.closest("section");
     const badge = document.querySelector<HTMLElement>("[data-meta-badge]");
-    if (!nav || !hero || !badge) return;
+    if (!nav || !hero) return;
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let stop: (() => void) | undefined;
     const sync = () => {

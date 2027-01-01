@@ -262,5 +262,5 @@ export const servicesList: ServiceItem[] = [
 export const footerServiceLinks = officialServices.map((service) => ({
   id: service.id,
   label: service.label,
-  href: `/${service.servicesAnchor}`,
+  href: `/services${service.servicesAnchor}`,
 }));

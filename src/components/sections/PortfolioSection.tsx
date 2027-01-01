@@ -24,8 +24,8 @@ export function PortfolioSection() {
       gsap.registerPlugin(ScrollTrigger);
       motion = gsap.matchMedia();
       motion.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = section.querySelector("h2");
-        gsap.from(section.querySelectorAll("h2 span"), {
+        const heading = section.querySelector("#work-heading");
+        gsap.from(section.querySelectorAll("#work-heading span"), {
           yPercent: 32, opacity: 0, stagger: 0.15,
           scrollTrigger: { trigger: heading, start: "top 95%", end: "center 66%", scrub: true },
         });
@@ -55,14 +55,21 @@ export function PortfolioSection() {
     <section ref={root} id="work" className={styles.work} aria-labelledby="work-heading">
       <header className={styles.intro}>
         <p className={styles.label}>Our work</p>
-        <h2 id="work-heading">
-          <span>A building tour.</span>{" "}
-          <span>A private enquiry.</span>
-        </h2>
-        <p>A tenant wants to see the space. An executive wants a discreet way to talk. See how each decision shaped the website.</p>
-        <a href={"#work-" + portfolioProjects[0].slug}>
-          Explore the projects <ArrowDown size={20} />
-        </a>
+        <h1 id="work-heading">
+          <span>Websites</span>{" "}
+          <span>we’ve built.</span>
+        </h1>
+        <nav className={styles.projectIndex} aria-label="Jump to a project">
+          {portfolioProjects.map(({ id, slug, title, industry }) => (
+            <a key={id} href={"#work-" + slug}>
+              <div>
+                <span>{industry}</span>
+                <strong>{title}</strong>
+              </div>
+              <ArrowDown size={18} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
       </header>
       {portfolioProjects.map((project) => (
         <article key={project.id} id={"work-" + project.slug}
@@ -80,9 +87,7 @@ export function PortfolioSection() {
             </div>
             <PortfolioShowcase project={project} />
             <div className={styles.actions}>
-              <a href="#contact" onClick={() => window.dispatchEvent(
-                new CustomEvent("growfinity:select-service", { detail: { service: project.category } })
-              )}>
+              <a href="/contact?service=website-design-development">
                 Discuss a project <ArrowDown size={16} />
               </a>
             </div>

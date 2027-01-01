@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ServiceTools } from "./ServiceTools";
 import styles from "./GoogleSearch.module.css";
 
@@ -47,9 +47,9 @@ export function GoogleSearch() {
       <div className={styles.inner}>
         <div data-search-copy>
           <h2 id="search-heading">Google Search Ads</h2>
-          <p className={styles.prompt}>Choose a search to see how we match the ad to the buyer.</p>
+          <p id="search-preview-prompt" className={styles.prompt}>Select a search below to see the Zest ad that would appear for it.</p>
         </div>
-        <div data-search-query className={styles.queries} role="group" aria-label="Example searches">
+        <div data-search-query className={styles.queries} role="group" aria-label="Searches to preview" aria-describedby="search-preview-prompt">
           {examples.map(({query}, index) => (
             <button key={query} type="button" onClick={() => setSelected(index)}
               aria-pressed={selected === index} aria-controls="example-result">{query}</button>
@@ -71,9 +71,6 @@ export function GoogleSearch() {
           </div>
           <p data-search-note className={styles.note}>{ad.explanation}</p>
         </div>
-        <a data-search-disclosure className={styles.cta} href="#contact" onClick={() =>
-          window.dispatchEvent(new CustomEvent("growfinity:select-service", { detail: { service: "Google Ads" } }))
-        }>Plan your Google Ads <ArrowUpRight size={16} aria-hidden="true" /></a>
         <div data-search-disclosure className={styles.tools}><ServiceTools service="google" /></div>
       </div>
     </section>

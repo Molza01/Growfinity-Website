@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { useEffect, useRef } from "react";
 import s from "./ServiceTools.module.css";
 
 const tools: Record<string, string[]> = {
@@ -13,6 +12,7 @@ const tools: Record<string, string[]> = {
   "service-digital-marketing": ["Audience research", "Competitor analysis", "Weekly plans", "Campaign testing", "Fortnightly reports"],
 };
 const solutions = ["Custom website development", "Enterprise application development", "Business application development", "E-commerce development"];
+const scrollSpeed = 42; // CSS pixels per second
 
 function Strip({ items, title, plain=false }: {items:string[]; title:string; plain?:boolean}) {
   return <div className={s.window} data-plain={plain}>
@@ -26,7 +26,6 @@ function Strip({ items, title, plain=false }: {items:string[]; title:string; pla
 
 export function ServiceTools({ service }: { service:string }) {
   const root = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
   const web = service === "service-website-design-development";
   useEffect(()=>{
     const node = root.current;
@@ -34,17 +33,24 @@ export function ServiceTools({ service }: { service:string }) {
     const observer = new IntersectionObserver(([entry])=>{
       node.toggleAttribute("data-visible",entry.isIntersecting);
     });
+    const trackObserver = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        if (target instanceof HTMLElement && contentRect.width > 0) {
+          // Each track contains two copies and travels the width of one copy per loop.
+          target.style.setProperty("--loop-duration", `${contentRect.width / (2 * scrollSpeed)}s`);
+        }
+      }
+    });
     observer.observe(node);
-    return ()=>observer.disconnect();
-  },[]);
+    node.querySelectorAll(`.${s.track}`).forEach((track) => trackObserver.observe(track));
+    return () => {
+      observer.disconnect();
+      trackObserver.disconnect();
+    };
+  }, [service]);
   if (!tools[service]) return null;
-  return <div className={s.tools} ref={root} data-paused={paused}>
-    <div className={s.strips}>
-      {web && <Strip title="What we build" items={solutions} plain/>}
-      <Strip title={web ? "Development technologies" : "Tools and capabilities"} items={tools[service]}/>
-    </div>
-    <button type="button" onClick={()=>setPaused(value=>!value)} aria-label={paused ? "Resume scrolling cards" : "Pause scrolling cards"}>
-      {paused ? <Play size={15} aria-hidden/> : <Pause size={15} aria-hidden/>}
-    </button>
+  return <div className={s.tools} ref={root}>
+    {web && <Strip title="What we build" items={solutions} plain/>}
+    <Strip title={web ? "Development technologies" : "Tools and capabilities"} items={tools[service]}/>
   </div>;
 }

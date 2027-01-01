@@ -4,30 +4,29 @@ import { ArrowUpRight } from "lucide-react";
 import { posts, published, type Post } from "@/content/posts";
 import { publicOrigin } from "@/config/launch";
 import { siteConfig } from "@/config/site";
+import { organizationId, pageMetadata } from "@/config/seo";
+import { JsonLd } from "@/components/layout/JsonLd";
 import s from "./blog.module.css";
 
 export const blogTitle = "Digital Marketing & Web Development Blog | Growfinity";
 export const blogSummary = "Practical guides for businesses on Google and Meta Ads, AI search, mobile websites and e-commerce, with examples from Growfinity Digital Solutions.";
 
 export function blogMetadata(post?: Post) {
-  const title = post ? post.title + " | Growfinity" : blogTitle;
-  const description = post?.summary ?? blogSummary;
-  const url = publicOrigin && publicOrigin + "/blog" + (post ? "/" + post.slug : "");
-  const images = publicOrigin ? [publicOrigin + (post ?? posts[0]).image] : undefined;
-  return {
-    title, description, alternates: url ? { canonical:url } : undefined,
-    openGraph: {
-      title, description, url, images, siteName: siteConfig.name, locale: "en_IN",
-      ...(post ? { type: "article" as const, publishedTime: published, section:post.category } : {type:"website" as const}),
-    },
-    twitter: { card:"summary_large_image" as const, title, description, images },
-  };
+  const preview = post ?? posts[0];
+  return pageMetadata({
+    path: post ? `/blog/${post.slug}` : "/blog",
+    title: post ? post.title + " | Growfinity" : blogTitle,
+    description: post?.summary ?? blogSummary,
+    image: preview.image,
+    imageAlt: preview.alt,
+    article: post ? { publishedTime: published, section: post.category } : undefined,
+  });
 }
 
 export function BlogSchema({ post }: { post?: Post }) {
   if (!publicOrigin) return null;
   const blog = publicOrigin + "/blog";
-  const publisher = { "@type":"Organization", name:siteConfig.name, url:publicOrigin, logo:publicOrigin + "/images/brand/growfinity-logo.png" };
+  const publisher = { "@id":organizationId, "@type":"Organization", name:siteConfig.name, url:publicOrigin, logo:publicOrigin + "/images/brand/growfinity-logo.png" };
   const article = (item:Post) => ({
     "@type":"BlogPosting", headline:item.title, description:item.summary,
     url:blog + "/" + item.slug, mainEntityOfPage:blog + "/" + item.slug,
@@ -41,7 +40,7 @@ export function BlogSchema({ post }: { post?: Post }) {
     "@graph":[post ? article(post) : { "@type":"Blog", name:blogTitle, url:blog, publisher, blogPost:posts.map(article) },
       { "@type":"BreadcrumbList", itemListElement:crumbs.map(([name,item],i)=>({ "@type":"ListItem",position:i+1,name,item })) }],
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/>;
+  return <JsonLd data={data} />;
 }
 
 export function Story({ post, featured=false }: { post:Post; featured?:boolean }) {
@@ -51,7 +50,7 @@ export function Story({ post, featured=false }: { post:Post; featured?:boolean }
         <strong>Cost per qualified lead</strong>
         <div>Ad A · ₹1,000</div>
         <div>Ad B · ₹600</div>
-      </div> : <Image src={post.image} alt={post.alt} fill loading={featured ? "eager" : "lazy"} />}
+      </div> : <Image src={post.image} alt={post.alt} fill sizes={featured ? "(max-width: 740px) 88vw, (max-width: 1360px) 46vw, 625px" : "(max-width: 740px) 88vw, (max-width: 1080px) 43vw, 390px"} loading={featured ? "eager" : "lazy"} fetchPriority={featured ? "high" : undefined} />}
       {featured && <span>Where can I try a lounge chair near Baner?</span>}
     </div>
     <div>
